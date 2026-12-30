@@ -1,0 +1,291 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f8;
+    color: #222;
+}
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 20px 50px;
+
+    background: linear-gradient(
+        135deg,
+        #ff0000 0%,
+        #0000ff 100%
+    );
+
+    color: white;
+}
+
+header h1 {
+    font-size: 28px;
+    font-weight: 600;
+}
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+    font-weight: 500;
+
+    transition: opacity 0.2s ease;
+}
+
+nav a:hover {
+    opacity: 0.7;
+}
+
+
+/* =========================
+   Messages
+   ========================= */
+
+.messages {
+    list-style: none;
+
+    margin: 20px 35px 0;
+}
+
+.messages li {
+    padding: 12px 15px;
+
+    border-radius: 5px;
+
+    margin-bottom: 10px;
+
+    font-size: 14px;
+}
+
+.messages li.error {
+    background-color: #fdecea;
+    color: #b3261e;
+}
+
+.messages li.success {
+    background-color: #e6f4ea;
+    color: #1e7b34;
+}
+
+
+/* =========================
+   Table
+   ========================= */
+
+.users-container {
+    width: 95%;
+    margin: 40px auto;
+    overflow-x: auto;
+}
+
+table {
+    width: 100%;
+    min-width: 900px;
+    border-collapse: collapse;
+    background-color: white;
+    border-radius: 10px;
+    overflow: hidden;
+    box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+thead {
+    background-color: #222;
+    color: white;
+}
+
+th {
+    padding: 16px 18px;
+
+    text-align: left;
+
+    font-size: 14px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+td {
+    padding: 15px 18px;
+
+    font-size: 14px;
+
+    border-bottom: 1px solid #e5e5e5;
+
+    white-space: nowrap;
+}
+
+tbody tr {
+    position: relative;
+    transition: background-color 0.2s ease;
+}
+
+tbody tr:hover {
+    background-color: #f5f7ff;
+    cursor: pointer;
+}
+
+/* Whole-row click target: an invisible link stretched over the entire <tr>,
+   layered underneath the actual cell content and any real links in it.
+   It positions against the <tr> itself (position: relative, above), not
+   the <td> it lives in, so it covers the full row width. */
+.row-link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+/* The one real link inside the row (linked contact) must stay clickable
+   on its own, above the stretched row link. */
+.above-row-link {
+    position: relative;
+    z-index: 2;
+}
+
+tbody tr:last-child td {
+    border-bottom: none;
+}
+
+tbody tr td[colspan] {
+    text-align: center;
+    padding: 40px;
+    color: #777;
+    font-size: 16px;
+}
+
+
+/* =========================
+   Role badges
+   ========================= */
+
+.role-badge {
+    display: inline-block;
+
+    padding: 5px 14px;
+
+    border-radius: 20px;
+
+    font-size: 13px;
+    font-weight: 600;
+
+    white-space: nowrap;
+}
+
+.role-superuser {
+    background-color: #fde8e8;
+    color: #c81e1e;
+}
+
+.role-manager {
+    background-color: #e8edfd;
+    color: #1e3ec8;
+}
+
+.role-user {
+    background-color: #eaeaea;
+    color: #444;
+}
+
+
+/* =========================
+   Active / Inactive
+   ========================= */
+
+.status-dot {
+    display: inline-block;
+
+    width: 9px;
+    height: 9px;
+
+    border-radius: 50%;
+
+    margin-right: 6px;
+}
+
+.status-active {
+    background-color: #2e9e4e;
+}
+
+.status-inactive {
+    background-color: #b3261e;
+}
+
+
+/* =========================
+   Linked contact link
+   ========================= */
+
+td a {
+    color: #0000ff;
+    text-decoration: none;
+    font-weight: 600;
+}
+
+td a:hover {
+    text-decoration: underline;
+}
+
+.no-contact {
+    color: #999;
+}
+
+
+/* =========================
+   Responsive
+   ========================= */
+
+@media (max-width: 900px) {
+
+    header {
+        padding: 18px 25px;
+    }
+
+    header h1 {
+        font-size: 22px;
+    }
+
+    nav {
+        gap: 15px;
+    }
+
+    nav a {
+        font-size: 14px;
+    }
+
+    .users-container {
+        width: 95%;
+        margin: 25px auto;
+    }
+}
+
+@media (max-width: 600px) {
+
+    header {
+        flex-direction: column;
+        gap: 15px;
+        text-align: center;
+    }
+
+    nav {
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    th,
+    td {
+        padding: 12px;
+    }
+}

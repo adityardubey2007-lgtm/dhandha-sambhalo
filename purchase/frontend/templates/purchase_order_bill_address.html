@@ -1,0 +1,54 @@
+{% comment %}
+    Bill Address select for a purchase order. It lists the invoice addresses of the vendor
+    chosen in the Vendor field and refills when the vendor changes.
+    Included inside the purchase order form (create and detail pages).
+    Needs `bill_address_map` in the context (the views pass it).
+{% endcomment %}
+<div class="form-group">
+    <label for="bill_address">Bill Address</label>
+    <select id="bill_address" name="bill_address" data-selected="{{ purchase_order.bill_address_id|default:'' }}">
+        <option value="">Select a vendor first</option>
+    </select>
+</div>
+
+{{ bill_address_map|json_script:"bill-address-map" }}
+<script>
+    (function () {
+        const vendor = document.querySelector('select[name="vendor"]');
+        const billSelect = document.getElementById("bill_address");
+        const mapEl = document.getElementById("bill-address-map");
+        if (!vendor || !billSelect || !mapEl) return;
+        const addressMap = JSON.parse(mapEl.textContent);
+
+        // keepSaved: re-select the address already saved on the order (page load);
+        // otherwise pre-select the vendor's first invoice address (vendor changed).
+        function fill(keepSaved) {
+            const options = addressMap[vendor.value] || [];
+            const saved = keepSaved ? billSelect.dataset.selected : "";
+
+            billSelect.innerHTML = "";
+            const blank = document.createElement("option");
+            blank.value = "";
+            blank.textContent = !vendor.value
+                ? "Select a vendor first"
+                : options.length ? "Select bill address" : "No bill address available";
+            billSelect.appendChild(blank);
+
+            options.forEach(function (o) {
+                const opt = document.createElement("option");
+                opt.value = String(o.id);
+                opt.textContent = o.text;
+                billSelect.appendChild(opt);
+            });
+
+            if (saved && options.some(function (o) { return String(o.id) === saved; })) {
+                billSelect.value = saved;
+            } else if (!keepSaved && options.length) {
+                billSelect.value = String(options[0].id);
+            }
+        }
+
+        vendor.addEventListener("change", function () { fill(false); });
+        fill(true);
+    })();
+</script>

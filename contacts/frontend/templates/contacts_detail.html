@@ -1,0 +1,721 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Contact Details</title>
+    <link rel="stylesheet" href="{% static 'css/contact_detail.css' %}">
+    <style>
+        .address-table-wrap { overflow-x: auto; margin-bottom: 10px; }
+        .address-table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 14px; }
+        .address-table th, .address-table td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }
+        .address-table th { background: #f0f3f7; }
+        .address-table input[type="text"], .address-table textarea, .address-table select { width: 100%; padding: 6px; box-sizing: border-box; }
+        .add-address-btn, .remove-address-btn { padding: 8px 14px; border: 0; border-radius: 5px; cursor: pointer; }
+        .add-address-btn { background: #e8f0fe; color: #1a56c4; margin-bottom: 20px; }
+        .remove-address-btn { background: #fdecea; color: #b3261e; }
+    </style>
+<!--    <style>-->
+<!--        .address-row { border: 1px solid #ddd; border-radius: 6px; padding: 12px 15px; margin-bottom: 12px; }-->
+<!--        .add-address-btn, .remove-address-btn { padding: 8px 14px; border: 0; border-radius: 5px; cursor: pointer; }-->
+<!--        .add-address-btn { background: #e8f0fe; color: #1a56c4; margin-bottom: 20px; }-->
+<!--        .remove-address-btn { background: #fdecea; color: #b3261e; }-->
+<!--    </style>-->
+
+</head>
+
+<body>
+
+<header>
+    <h1>Contact Details</h1>
+
+<nav>
+    <a href="/">Home</a>
+    <a href="{% url 'contacts-list' %}">Contacts</a>
+
+    {% if user.is_authenticated %}
+        <a href="{% url 'logout' %}">
+            Logout ({{ user.username }})
+        </a>
+    {% else %}
+        <a href="{% url 'login' %}">
+            Login
+        </a>
+    {% endif %}
+</nav>
+
+</header>
+
+<main>
+
+<div class="form-container">
+
+    <h2>Contact Information</h2>
+
+    {% if messages %}
+        {% for message in messages %}
+            <p class="message {% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                {{ message }}
+            </p>
+        {% endfor %}
+    {% endif %}
+
+
+    <form method="POST" action="{% url 'contacts-detail-page' contact.pk %}">
+        {% csrf_token %}
+        <!-- ========================= -->
+        <!-- COMMON CONTACT INFORMATION -->
+        <!-- ========================= -->
+
+        <h3>Basic Information</h3>
+
+        <div class="form-group">
+            <label for="contact_type">
+                Contact Type
+            </label>
+
+            <input
+                type="text"
+                id="contact_type"
+                value="{{ contact.get_contact_type_display }}"
+                readonly
+            >
+        </div>
+
+
+        <div class="form-group">
+            <label for="name">
+                Name
+            </label>
+
+            <input
+                type="text"
+                id="name"
+                value="{{ contact.display_name }}"
+                readonly
+            >
+        </div>
+
+
+        <div class="form-group">
+            <label for="email">
+                Email
+            </label>
+
+            <input
+                type="email"
+                id="email"
+                value="{{ contact.email }}"
+                readonly
+            >
+        </div>
+
+
+        <div class="form-group">
+            <label for="phone">
+                Phone
+            </label>
+
+            <input
+                type="text"
+                id="phone"
+                name="phone"
+                value="{{ contact.phone }}"
+                required
+            >
+        </div>
+
+
+        <div class="form-group">
+            <label for="address">
+                Address
+            </label>
+
+            <textarea
+                id="address"
+                name="address"
+                rows="4"
+            >{{ contact.address }}</textarea>
+        </div>
+
+
+        <div class="form-group">
+            <label for="pincode">
+                Pincode
+            </label>
+
+            <input
+                type="text"
+                id="pincode"
+                name="pincode"
+                value="{{ contact.pincode }}"
+            >
+        </div>
+
+
+        <div class="form-group">
+            <label for="city">
+                City
+            </label>
+
+            <input
+                type="text"
+                id="city"
+                name="city"
+                value="{{ contact.city }}"
+            >
+        </div>
+
+        <div class="form-group">
+            <label for="state">State</label>
+            <select id="state" name="state">
+                <option value="">Select State</option>
+                {% for s in states %}
+                    <option value="{{ s.pk }}" {% if contact.state_id == s.pk %}selected{% endif %}>
+                        {{ s.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <div class="form-group">
+            <label for="country">Country</label>
+            <select id="country" name="country">
+                <option value="">Select Country</option>
+                {% for co in countries %}
+                    <option value="{{ co.pk }}" {% if contact.country_id == co.pk %}selected{% endif %}>
+                        {{ co.name }}
+                    </option>
+                {% endfor %}
+            </select>
+        </div>
+
+        <!-- ========================= -->
+        <!-- PERSON -->
+        <!-- ========================= -->
+
+        {% if contact.contact_type == "person" and person %}
+
+            <h3>Personal Information</h3>
+
+
+            <div class="form-group">
+                <label for="first_name">
+                    First Name
+                </label>
+
+                <input
+                    type="text"
+                    id="first_name"
+                    value="{{ person.first_name }}"
+                    readonly
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="last_name">
+                    Last Name
+                </label>
+
+                <input
+                    type="text"
+                    id="last_name"
+                    value="{{ person.last_name }}"
+                    readonly
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="gender">
+                    Gender
+                </label>
+
+                <select id="gender" name="gender">
+
+                    <option value="">
+                        Select Gender
+                    </option>
+
+                    <option value="male"
+                        {% if person.gender == "male" %}selected{% endif %}>
+                        Male
+                    </option>
+
+                    <option value="female"
+                        {% if person.gender == "female" %}selected{% endif %}>
+                        Female
+                    </option>
+
+                    <option value="other"
+                        {% if person.gender == "other" %}selected{% endif %}>
+                        Other
+                    </option>
+
+                    <option value="prefer_not_to_say"
+                        {% if person.gender == "prefer_not_to_say" %}selected{% endif %}>
+                        Prefer not to say
+                    </option>
+
+                </select>
+            </div>
+
+
+            <div class="form-group">
+                <label for="date_of_birth">
+                    Date of Birth
+                </label>
+
+                <input
+                    type="date"
+                    id="date_of_birth"
+                    name="date_of_birth"
+                    value="{{ person.date_of_birth|date:'Y-m-d' }}"
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="nationality">
+                    Nationality
+                </label>
+
+                <input
+                    type="text"
+                    id="nationality"
+                    name="nationality"
+                    value="{{ person.nationality }}"
+                >
+            </div>
+
+
+            <h3>Identity Information</h3>
+
+
+            <div class="form-group">
+                <label for="identity_proof_type">
+                    Identity Proof Type
+                </label>
+
+                <input
+                    type="text"
+                    id="identity_proof_type"
+                    value="{{ person.identity_proof_type }}"
+                    readonly
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="identity_proof_number">
+                    Identity Proof Number
+                </label>
+
+                <input
+                    type="text"
+                    id="identity_proof_number"
+                    value="{{ person.identity_proof_number }}"
+                    readonly
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="address_proof_type">
+                    Address Proof Type
+                </label>
+
+                <input
+                    type="text"
+                    id="address_proof_type"
+                    value="{{ person.address_proof_type }}"
+                    readonly
+                >
+            </div>
+
+
+            <div class="form-group">
+                <label for="address_proof_number">
+                    Address Proof Number
+                </label>
+
+                <input
+                    type="text"
+                    id="address_proof_number"
+                    value="{{ person.address_proof_number }}"
+                    readonly
+                >
+            </div>
+
+
+            <!-- ========================= -->
+            <!-- USER LOGIN -->
+            <!-- ========================= -->
+
+            {% if can_manage_login %}
+
+                <h3>User Login</h3>
+
+                <div class="checkbox-group">
+
+                    <input
+                        type="checkbox"
+                        id="is_user"
+                        name="is_user"
+                        {% if person.is_user %}checked{% endif %}
+                    >
+
+                    <label for="is_user">
+                        Is User
+                    </label>
+
+                </div>
+
+
+                <div
+                    id="user-login-section"
+                    class="{% if not person.is_user %}hidden{% endif %}"
+                >
+
+                    <div class="form-group">
+
+                        <label for="login">
+                            Login
+                        </label>
+
+                        <input
+                            type="text"
+                            id="login"
+                            name="login"
+                            value="{% if person.user %}{{ person.user.username }}{% endif %}"
+                        >
+
+                    </div>
+
+
+                    <div class="form-group">
+
+                        <label for="password">
+                            Password
+                        </label>
+
+                        <input
+                            type="password"
+                            id="password"
+                            name="password"
+                            placeholder="Leave blank to keep current password"
+                        >
+
+                    </div>
+
+                </div>
+
+            {% endif %}
+
+        {% endif %}
+
+
+        <!-- ========================= -->
+        <!-- ORGANISATION -->
+        <!-- ========================= -->
+
+        {% if contact.contact_type == "organisation" and organisation %}
+
+            <h3>Organisation Information</h3>
+
+
+            <div class="form-group">
+
+                <label for="organisation_name">
+                    Organisation Name
+                </label>
+
+                <input
+                    type="text"
+                    id="organisation_name"
+                    name="organisation_name"
+                    value="{{ organisation.organisation_name }}"
+                    required
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="gstin">
+                    GSTIN
+                </label>
+
+                <input
+                    type="text"
+                    id="gstin"
+                    name="gstin"
+                    maxlength="15"
+                    value="{{ organisation.gstin|default:'' }}"
+                    {% if organisation.gstin %}readonly{% endif %}
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="pan_number">
+                    PAN Number
+                </label>
+
+                <input
+                    type="text"
+                    id="pan_number"
+                    name="pan_number"
+                    maxlength="10"
+                    value="{{ organisation.pan_number|default:'' }}"
+                    {% if organisation.pan_number %}readonly{% endif %}
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="cin">
+                    CIN
+                </label>
+
+                <input
+                    type="text"
+                    id="cin"
+                    name="cin"
+                    maxlength="21"
+                    value="{{ organisation.cin|default:'' }}"
+                    {% if organisation.cin %}readonly{% endif %}
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="llpin">
+                    LLPIN
+                </label>
+
+                <input
+                    type="text"
+                    id="llpin"
+                    name="llpin"
+                    maxlength="7"
+                    value="{{ organisation.llpin|default:'' }}"
+                    {% if organisation.llpin %}readonly{% endif %}
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="website">
+                    Website
+                </label>
+
+                <input
+                    type="url"
+                    id="website"
+                    name="website"
+                    value="{{ organisation.website }}"
+                    placeholder="https://example.com"
+                >
+
+            </div>
+
+
+            <div class="form-group">
+
+                <label for="incorporation_date">
+                    Incorporation Date
+                </label>
+
+                <input
+                    type="date"
+                    id="incorporation_date"
+                    name="incorporation_date"
+                    value="{{ organisation.incorporation_date|date:'Y-m-d' }}"
+                    {% if organisation.incorporation_date %}readonly{% endif %}
+                >
+
+            </div>
+
+            <h3>Delivery Addresses</h3>
+                <div class="address-table-wrap">
+                    <table class="address-table">
+                        <thead>
+                            <tr>
+                                <th>Address</th>
+                                <th>Pincode</th>
+                                <th>City</th>
+                                <th>State</th>
+                                <th>Country</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="delivery-addresses" class="address-list" data-prefix="delivery">
+                    {% for addr in organisation.delivery_addresses.all %}{% include "address_row.html" with addr=addr %}{% endfor %}
+                </tbody>
+                    </table>
+                </div>
+                <button type="button" class="add-address-btn" data-target="delivery-addresses">+ Add Delivery Address</button>
+
+                <h3>Invoice Addresses</h3>
+                <div class="address-table-wrap">
+                    <table class="address-table">
+                        <thead>
+                            <tr>
+                                <th>Address</th>
+                                <th>Pincode</th>
+                                <th>City</th>
+                                <th>State</th>
+                                <th>Country</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoice-addresses" class="address-list" data-prefix="invoice">
+                    {% for addr in organisation.invoice_addresses.all %}{% include "address_row.html" with addr=addr %}{% endfor %}
+                </tbody>
+                    </table>
+                </div>
+                <button type="button" class="add-address-btn" data-target="invoice-addresses">+ Add Invoice Address</button>
+
+                <template id="address-row-template">{% include "address_row.html" %}</template>
+
+
+        {% endif %}
+
+
+        <!-- ========================= -->
+        <!-- ACTIONS -->
+        <!-- ========================= -->
+
+        <div class="form-actions">
+
+            <button
+                type="submit"
+                class="save-btn"
+            >
+                Save
+            </button>
+
+            <a
+                href="{% url 'contacts-list' %}"
+                class="cancel-btn"
+            >
+                Back
+            </a>
+
+        </div>
+
+    </form>
+
+</div>
+
+
+</main>
+
+<script>
+
+    const isUser =
+        document.getElementById("is_user");
+
+    const userLoginSection =
+        document.getElementById("user-login-section");
+
+
+    if (isUser && userLoginSection) {
+
+        isUser.addEventListener("change", function () {
+
+            if (this.checked) {
+
+                userLoginSection.classList.remove("hidden");
+
+            } else {
+
+                userLoginSection.classList.add("hidden");
+
+            }
+
+        });
+
+    }
+
+</script>
+<script>
+    (function () {
+        const rowTemplate = document.getElementById("address-row-template");
+        if (!rowTemplate) return;
+
+        // Every input carries data-field; the posted name is "<prefix>_<field>"
+        function nameRow(row, prefix) {
+            row.querySelectorAll("[data-field]").forEach(function (el) {
+                el.name = prefix + "_" + el.dataset.field;
+            });
+        }
+
+        // Add a new blank row to a list
+        function addRow(list) {
+            const row = rowTemplate.content.firstElementChild.cloneNode(true);
+            nameRow(row, list.dataset.prefix);
+            list.appendChild(row);
+        }
+
+        document.querySelectorAll(".address-list").forEach(function (list) {
+            list.querySelectorAll(".address-row").forEach(function (row) {
+                nameRow(row, list.dataset.prefix);
+            });
+        });
+
+        document.querySelectorAll(".add-address-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                addRow(document.getElementById(btn.dataset.target));
+            });
+        });
+
+
+        document.addEventListener("click", function (e) {
+            if (e.target.classList.contains("remove-address-btn")) {
+                e.target.closest(".address-row").remove();
+            }
+        });
+    })();
+</script>
+
+</body>
+
+</html>
+<!--        document.querySelectorAll(".add-address-btn").forEach(function (btn) {-->
+<!--            btn.addEventListener("click", function () {-->
+<!--                const list = document.getElementById(btn.dataset.target);-->
+<!--                const row = rowTemplate.content.firstElementChild.cloneNode(true);-->
+<!--                nameRow(row, list.dataset.prefix);-->
+<!--                list.appendChild(row);-->
+<!--            });-->
+<!--        });-->
+<!--            <p><small>Address changes are applied when you click Save.</small></p>-->
+
+<!--            <h3>Delivery Addresses</h3>-->
+<!--                <div id="delivery-addresses" class="address-list" data-prefix="delivery">-->
+<!--                    {% for addr in organisation.delivery_addresses.all %}{% include "address_row.html" with addr=addr %}{% endfor %}-->
+<!--                </div>-->
+<!--                <button type="button" class="add-address-btn" data-target="delivery-addresses">+ Add Delivery Address</button>-->
+<!--                <h3>Invoice Addresses</h3>-->
+<!--                <div id="invoice-addresses" class="address-list" data-prefix="invoice">-->
+<!--                    {% for addr in organisation.invoice_addresses.all %}{% include "address_row.html" with addr=addr %}{% endfor %}-->
+<!--                </div>-->
+<!--                <button type="button" class="add-address-btn" data-target="invoice-addresses">+ Add Invoice Address</button>-->
+<!--                <template id="address-row-template">{% include "address_row.html" %}</template>-->
+<!--            <p><small>Address changes are applied when you click Save.</small></p>-->

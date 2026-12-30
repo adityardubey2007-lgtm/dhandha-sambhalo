@@ -1,0 +1,510 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Contact</title>
+    <link rel="stylesheet" href="{% static 'css/contact_create.css' %}">
+    <style>
+        .address-table-wrap {
+            width: 100%;
+            overflow-x: auto;
+            margin-bottom: 10px;
+        }
+
+        .address-table {
+            width: 100%;
+            min-width: 680px;
+            table-layout: fixed;
+            border: 1px solid #d5d9df;
+            border-collapse: collapse;
+            font-size: 13px;
+            background: #fff;
+        }
+        .address-table th:nth-child(1),
+        .address-table td:nth-child(1) {
+            width: 32%;
+        }
+        .address-table th:nth-child(2),
+        .address-table td:nth-child(2) {
+            width: 19%;
+        }
+        .address-table th:nth-child(3),
+        .address-table td:nth-child(3) {
+            width: 20%;
+        }
+        .address-table th:nth-child(4),
+        .address-table td:nth-child(4) {
+            width: 15%;
+        }
+
+        .address-table th:nth-child(5),
+        .address-table td:nth-child(5) {
+            width: 14%;
+        }
+
+        .address-table th,
+        .address-table td {
+            border: none;
+            padding: 7px 8px;
+            text-align: left;
+            vertical-align: middle;
+            box-sizing: border-box;
+        }
+        .address-table th {
+            background: #f3f5f8;
+            font-weight: 600;
+            color: #263445;
+        }
+
+        /* Simple controls without extra borders */
+        .address-table input[type="text"],
+        .address-table textarea,
+        .address-table select {
+            display: block;
+            width: 100%;
+            min-width: 0;
+            max-width: 100%;
+            padding: 6px;
+            margin: 0;
+            box-sizing: border-box;
+            border: none;
+            outline: none;
+            border-radius: 0;
+            background: #f8f9fb;
+            font: inherit;
+        }
+
+        .address-table textarea {
+            resize: vertical;
+            min-height: 34px;
+        }
+
+        .address-table input:focus,
+        .address-table textarea:focus,
+        .address-table select:focus {
+            background: #fff;
+            box-shadow: inset 0 0 0 1px #7a9bd4;
+        }
+
+        .address-table td:last-child,
+        .address-table th:last-child {
+            width: 44px;
+            text-align: center;
+            padding: 4px;
+        }
+
+        .add-address-btn,
+        .remove-address-btn {
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+        }
+
+        .add-address-btn {
+            padding: 8px 14px;
+            background: #e8f0fe;
+            color: #1a56c4;
+            margin-bottom: 20px;
+        }
+
+        .remove-address-btn {
+            width: 30px;
+            height: 30px;
+            padding: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            background: #fdecea;
+            color: #b3261e;
+            font-size: 0;
+        }
+
+        .remove-address-btn::before {
+            content: "\1F5D1";
+            font-size: 17px;
+            line-height: 1;
+        }
+
+        .remove-address-btn:hover {
+            background: #f8d7da;
+        }
+    </style>
+<!--    <style>-->
+<!--    .address-table-wrap { overflow-x: auto; margin-bottom: 10px; }-->
+<!--        .address-table { width: 100%; min-width: 680px; border-collapse: collapse; font-size: 14px; }-->
+<!--        .address-table th, .address-table td { border: 1px solid #ddd; padding: 6px 8px; text-align: left; vertical-align: top; }-->
+<!--        .address-table th { background: #f0f3f7; }-->
+<!--        .address-table input[type="text"], .address-table textarea, .address-table select { width: 100%; padding: 6px; box-sizing: border-box; }-->
+<!--        .add-address-btn, .remove-address-btn { padding: 8px 14px; border: 0; border-radius: 5px; cursor: pointer; }-->
+<!--        .add-address-btn { background: #e8f0fe; color: #1a56c4; margin-bottom: 20px; }-->
+<!--        .remove-address-btn { background: #fdecea; color: #b3261e; }-->
+<!--        .address-row { border: 1px solid #ddd; border-radius: 6px; padding: 12px 15px; margin-bottom: 12px; }-->
+<!--        .add-address-btn, .remove-address-btn { padding: 8px 14px; border: 0; border-radius: 5px; cursor: pointer; }-->
+<!--        .add-address-btn { background: #e8f0fe; color: #1a56c4; margin-bottom: 20px; }-->
+<!--        .remove-address-btn { background: #fdecea; color: #b3261e; }-->
+<!--    </style>-->
+</head>
+
+<body>
+
+<header>
+    <h1>Create Contact</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/contacts/">Contacts</a>
+        {% if user.is_authenticated %}
+            <a href="/logout/">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="/login/">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <h2>Create New Contact</h2>
+        {% if messages %}
+            {% for message in messages %}
+                <p style="padding: 12px 15px; border-radius: 5px; margin-bottom: 20px; {% if message.tags == 'error' %}background:#fdecea;color:#b3261e;{% else %}background:#e6f4ea;color:#1e7b34;{% endif %}">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endif %}
+        <form method="POST" action="{% url 'contacts_create' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="contact_type">Contact Type</label>
+                <select id="contact_type" name="contact_type" required>
+                    <option value="">Select Type</option>
+                    <option value="person">Person</option>
+                    <option value="organisation">Organisation</option>
+                </select>
+            </div>
+            <div id="common-fields" class="hidden">
+                <h3>Contact Information</h3>
+                <div id="person-name-fields">
+                    <div class="form-group">
+                        <label for="first_name">First Name</label>
+                        <input type="text" id="first_name" name="first_name" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="last_name">Last Name</label>
+                        <input type="text" id="last_name" name="last_name" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="email" name="email" required>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone</label>
+                    <input type="text" id="phone" name="phone" required>
+                </div>
+                <div class="form-group">
+                    <label for="address">Address</label>
+                    <textarea id="address" name="address" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="pincode">Pincode</label>
+                    <input type="text" id="pincode" name="pincode">
+                </div>
+                <div class="form-group">
+                    <label for="city">City</label>
+                    <input type="text" id="city" name="city">
+                </div>
+                <div class="form-group">
+                    <label for="state">State</label>
+                    <select id="state" name="state" required>
+                        <option value="">Select State</option>
+                        {% for s in states %}
+                            <option value="{{ s.pk }}">{{ s.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="country">Country</label>
+                    <select id="country" name="country" required>
+                        <option value="">Select Country</option>
+                        {% for co in countries %}
+                            <option value="{{ co.pk }}">{{ co.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <div id="person-fields" class="hidden">
+                <h3>Personal Details</h3>
+                <div class="form-group">
+                    <label for="gender">Gender</label>
+                    <select id="gender" name="gender">
+                        <option value="">Select Gender</option>
+                        <option value="male">Male</option>
+                        <option value="female">Female</option>
+                        <option value="other">Other</option>
+                        <option value="prefer_not_to_say">Prefer not to say</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="date_of_birth">Date of Birth</label>
+                    <input type="date" id="date_of_birth" name="date_of_birth">
+                </div>
+                <div class="form-group">
+                    <label for="nationality">Nationality</label>
+                    <input type="text" id="nationality" name="nationality" value="Indian">
+                </div>
+                <div class="form-group">
+                    <label for="identity_proof_type">Identity Proof Type</label>
+                    <input type="text" id="identity_proof_type" name="identity_proof_type" placeholder="Passport / PAN / Driving Licence etc.">
+                </div>
+                <div class="form-group">
+                    <label for="identity_proof_number">Identity Proof Number</label>
+                    <input type="text" id="identity_proof_number" name="identity_proof_number">
+                </div>
+                <div class="form-group">
+                    <label for="address_proof_type">Address Proof Type</label>
+                    <input type="text" id="address_proof_type" name="address_proof_type" placeholder="Passport / Driving Licence etc.">
+                </div>
+                <div class="form-group">
+                    <label for="address_proof_number">Address Proof Number</label>
+                    <input type="text" id="address_proof_number" name="address_proof_number">
+                </div>
+                {% if can_manage_login %}
+                    <div class="checkbox-group">
+                        <input type="checkbox" id="is_user" name="is_user">
+                        <label for="is_user">Create this person as a user</label>
+                    </div>
+                    <div id="user-login-section" class="hidden">
+                        <div class="form-group">
+                            <label for="login">Login</label>
+                            <input type="text" id="login" name="login">
+                        </div>
+                        <div class="form-group">
+                            <label for="password">Password</label>
+                            <input type="password" id="password" name="password">
+                        </div>
+                        {% if user.is_superuser %}
+                            <div class="checkbox-group">
+                                <input type="checkbox" id="is_manager" name="is_manager">
+                                <label for="is_manager">Make this user a Manager</label>
+                            </div>
+                        {% endif %}
+                    </div>
+                {% endif %}
+            </div>
+            <div id="organisation-fields" class="hidden">
+                <h3>Organisation Details</h3>
+                <div class="form-group">
+                    <label for="organisation_name">Organisation Name</label>
+                    <input type="text" id="organisation_name" name="organisation_name">
+                </div>
+                <div class="form-group">
+                    <label for="gstin">GST Number</label>
+                    <input type="text" id="gstin" name="gstin">
+                </div>
+                <div class="form-group">
+                    <label for="pan_number">PAN Number</label>
+                    <input type="text" id="pan_number" name="pan_number">
+                </div>
+                <div class="form-group">
+                    <label for="cin">CIN Number</label>
+                    <input type="text" id="cin" name="cin">
+                </div>
+                <div class="form-group">
+                    <label for="llpin">LLPIN</label>
+                    <input type="text" id="llpin" name="llpin" maxlength="7">
+                </div>
+                <div class="form-group">
+                    <label for="website">Website</label>
+                    <input type="url" id="website" name="website" placeholder="https://example.com">
+                </div>
+                <div class="form-group">
+                    <label for="incorporation_date">Incorporation Date</label>
+                    <input type="date" id="incorporation_date" name="incorporation_date">
+                </div>
+
+                <p><small>When the organisation is created, its own address is automatically added as a delivery address and an invoice address. Add any extra addresses below.</small></p>
+
+                <h3>Delivery Addresses</h3>
+                <div class="address-table-wrap">
+                    <table class="address-table">
+                        <thead>
+                            <tr>
+                                <th>Address</th>
+                                <th>Pincode</th>
+                                <th>City</th>
+                                <th>State</th>
+                                <th>Country</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="delivery-addresses" class="address-list" data-prefix="delivery"></tbody>
+                    </table>
+                </div>
+                <button type="button" class="add-address-btn" data-target="delivery-addresses">+ Add Delivery Address</button>
+
+                <h3>Invoice Addresses</h3>
+                <div class="address-table-wrap">
+                    <table class="address-table">
+                        <thead>
+                            <tr>
+                                <th>Address</th>
+                                <th>Pincode</th>
+                                <th>City</th>
+                                <th>State</th>
+                                <th>Country</th>
+                                <th></th>
+                            </tr>
+                        </thead>
+                        <tbody id="invoice-addresses" class="address-list" data-prefix="invoice"></tbody>
+                    </table>
+                </div>
+                <button type="button" class="add-address-btn" data-target="invoice-addresses">+ Add Invoice Address</button>
+
+                <template id="address-row-template">{% include "address_row.html" %}</template>
+
+<!--                <p><small>When the organisation is created, its own address is automatically added as a delivery address and an invoice address. Add any extra addresses below.</small></p>-->
+<!--                <h3>Delivery Addresses</h3>-->
+<!--                <div id="delivery-addresses" class="address-list" data-prefix="delivery"></div>-->
+<!--                <button type="button" class="add-address-btn" data-target="delivery-addresses">+ Add Delivery Address</button>-->
+<!--                <h3>Invoice Addresses</h3>-->
+<!--                <div id="invoice-addresses" class="address-list" data-prefix="invoice"></div>-->
+<!--                <button type="button" class="add-address-btn" data-target="invoice-addresses">+ Add Invoice Address</button>-->
+<!--                <template id="address-row-template">{% include "address_row.html" %}</template>-->
+            </div>
+            <div class="form-actions">
+                <a href="{% url 'contacts-list' %}" class="cancel-btn">
+                    Cancel
+                </a>
+                <button type="submit" class="create-btn">
+                    Create Contact
+                </button>
+            </div>
+        </form>
+    </div>
+</main>
+<script>
+
+    const contactType =
+        document.getElementById("contact_type");
+
+    const commonFields =
+        document.getElementById("common-fields");
+
+    const personFields =
+        document.getElementById("person-fields");
+
+    const organisationFields =
+        document.getElementById("organisation-fields");
+
+    const personNameFields =
+        document.getElementById("person-name-fields");
+
+    const isUserCheckbox =
+        document.getElementById("is_user");
+
+    const userLoginSection =
+        document.getElementById("user-login-section");
+
+
+    contactType.addEventListener(
+        "change",
+        function () {
+
+            const selectedType =
+                this.value;
+
+            commonFields.classList.add("hidden");
+            personFields.classList.add("hidden");
+            organisationFields.classList.add("hidden");
+
+            if (selectedType === "person") {
+                commonFields.classList.remove("hidden");
+                personFields.classList.remove("hidden");
+                organisationFields.classList.add("hidden");
+                personNameFields.classList.remove("hidden");
+
+                document.getElementById("first_name").required = true;
+                document.getElementById("last_name").required = true;
+                document.getElementById("organisation_name").required = false;
+            }
+
+            else if (selectedType === "organisation") {
+                commonFields.classList.remove("hidden");
+                personFields.classList.add("hidden");
+                organisationFields.classList.remove("hidden");
+                personNameFields.classList.add("hidden");
+
+                document.getElementById("first_name").required = false;
+                document.getElementById("last_name").required = false;
+                document.getElementById("organisation_name").required = true;
+
+                if (isUserCheckbox) {
+                    isUserCheckbox.checked = false;
+                }
+
+                if (userLoginSection) {
+                    userLoginSection.classList.add("hidden");
+                }
+            }
+
+        }
+    );
+
+    if (isUserCheckbox && userLoginSection) {
+        isUserCheckbox.addEventListener(
+            "change",
+            function () {
+                if (this.checked) {
+                    userLoginSection.classList.remove("hidden");
+                } else {
+                    userLoginSection.classList.add("hidden");
+                }
+            }
+        );
+    }
+
+</script>
+
+<script>
+    (function () {
+        const rowTemplate = document.getElementById("address-row-template");
+        if (!rowTemplate) return;
+
+        // Every input carries data-field; the posted name is "<prefix>_<field>"
+        function nameRow(row, prefix) {
+            row.querySelectorAll("[data-field]").forEach(function (el) {
+                el.name = prefix + "_" + el.dataset.field;
+            });
+        }
+
+        // Add a new blank row to a list
+        function addRow(list) {
+            const row = rowTemplate.content.firstElementChild.cloneNode(true);
+            nameRow(row, list.dataset.prefix);
+            list.appendChild(row);
+        }
+
+        document.querySelectorAll(".address-list").forEach(function (list) {
+            list.querySelectorAll(".address-row").forEach(function (row) {
+                nameRow(row, list.dataset.prefix);
+            });
+        });
+
+        document.querySelectorAll(".add-address-btn").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+                addRow(document.getElementById(btn.dataset.target));
+            });
+        });
+
+        document.addEventListener("click", function (e) {
+            if (e.target.classList.contains("remove-address-btn")) {
+                e.target.closest(".address-row").remove();
+            }
+        });
+    })();
+</script>
+</body>
+</html>

@@ -1,0 +1,209 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sale Order Details</title>
+    <link rel="stylesheet" href="{% static 'css/sale_order_detail.css' %}">
+</head>
+
+<body>
+<header>
+    <h1>Sale Order Details</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/contacts/">Contacts</a>
+        <a href="/products/">Products</a>
+        <a href="{% url 'sale-orders-list' %}">Sale Orders</a>
+        {% if user.is_authenticated %}
+            {% if can_manage_login %}
+                <a href="{% url 'users-list' %}">Users</a>
+            {% endif %}
+            {% if user.is_superuser %}
+                <a href="{% url 'manager-create-page' %}">Create Manager</a>
+            {% endif %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <div class="title-row">
+            <h2>{{ sale_order.sale_number }}</h2>
+            <span class="status-badge status-{{ sale_order.status }}">{{ sale_order.get_status_display }}</span>
+        </div>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="status-actions">
+            <a href="{% url 'sale-order-quotation-pdf' sale_order.pk %}" class="save-btn" target="_blank">Download Quotation PDF</a>
+            {% if sale_order.status == "draft" %}
+                <form method="POST" action="{% url 'sale-order-confirm' sale_order.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="save-btn">Confirm Sale Order</button>
+                </form>
+                <form method="POST" action="{% url 'sale-order-cancel' sale_order.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="cancel-btn">Cancel Order</button>
+                </form>
+            {% elif sale_order.status == "confirm" %}
+                <form method="POST" action="{% url 'sale-order-cancel' sale_order.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="cancel-btn">Cancel Order</button>
+                </form>
+                <form method="POST" action="{% url 'sale-order-reset-to-draft' sale_order.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="save-btn">Reset to Draft</button>
+                </form>
+            {% elif sale_order.status == "cancel" %}
+                <form method="POST" action="{% url 'sale-order-reset-to-draft' sale_order.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="save-btn">Reset to Draft</button>
+                </form>
+            {% endif %}
+            {% if sale_order.status == "confirm" %}
+                <div class="status-actions">
+                    <form method="POST" action="{% url 'stock-move-create-from-sale-order' sale_order.pk %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="save-btn">Create Delivery</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if not sale_order.is_editable %}
+            <p class="field-hint">This order is {{ sale_order.get_status_display|lower }} - header and line items are locked. Reset to draft to make changes.</p>
+        {% endif %}
+
+        {% if sale_order.is_editable %}
+            <form method="POST" action="{% url 'sale-order-detail-page' sale_order.pk %}">
+                {% csrf_token %}
+
+                <h3>Order Information</h3>
+                <div class="form-group">
+                    <label for="customer">Customer (Organisation)</label>
+                    <select id="customer" name="customer" required>
+                        {% for org in customers %}
+                            <option value="{{ org.id }}" {% if org.id == sale_order.customer_id %}selected{% endif %}>{{ org.organisation_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                {% include "sale_order_addresses.html" %}
+                <div class="form-group">
+                    <label for="quotation_date">Quotation Date</label>
+                    <input type="date" id="quotation_date" name="quotation_date" value="{{ sale_order.quotation_date|date:'Y-m-d' }}">
+                </div>
+                <div class="form-group">
+                    <label for="sale_order_date">Sale Order Date</label>
+                    <input type="date" id="sale_order_date" name="sale_order_date" value="{{ sale_order.sale_order_date|date:'Y-m-d' }}">
+                </div>
+                <div class="form-group">
+                    <label for="delivery_date">Delivery Date</label>
+                    <input type="date" id="delivery_date" name="delivery_date" value="{{ sale_order.delivery_date|date:'Y-m-d' }}">
+                </div>
+                <div class="form-group">
+                    <label for="payment_terms">Payment Terms</label>
+                    <input type="text" id="payment_terms" name="payment_terms" value="{{ sale_order.payment_terms }}">
+                </div>
+                <div class="form-group">
+                    <label for="delivery_terms">Delivery Terms</label>
+                    <input type="text" id="delivery_terms" name="delivery_terms" value="{{ sale_order.delivery_terms }}">
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="save-btn">Save</button>
+                    <a href="{% url 'sale-orders-list' %}" class="cancel-btn">Back</a>
+                </div>
+            </form>
+        {% else %}
+            <h3>Order Information</h3>
+            <div class="readonly-grid">
+                <div><span class="label">Customer</span>{{ sale_order.customer.display_name }}</div>
+                <div><span class="label">Delivery Address</span>{{ sale_order.delivery_address|default:"—" }}</div>
+                <div><span class="label">Invoice Address</span>{{ sale_order.invoice_address|default:"—" }}</div>
+                <div><span class="label">Quotation Date</span>{{ sale_order.quotation_date|default:"—" }}</div>
+                <div><span class="label">Sale Order Date</span>{{ sale_order.sale_order_date|default:"—" }}</div>
+                <div><span class="label">Delivery Date</span>{{ sale_order.delivery_date|default:"—" }}</div>
+                <div><span class="label">Payment Terms</span>{{ sale_order.payment_terms|default:"—" }}</div>
+                <div><span class="label">Delivery Terms</span>{{ sale_order.delivery_terms|default:"—" }}</div>
+            </div>
+            <div class="form-actions">
+                <a href="{% url 'sale-orders-list' %}" class="cancel-btn">Back</a>
+            </div>
+        {% endif %}
+
+        <h3>Line Items</h3>
+        {% if lines %}
+            <table class="line-table">
+                <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Description</th>
+                    <th>Qty</th>
+                    <th>Unit</th>
+                    <th>Rate</th>
+                    <th>Tax</th>
+                    <th>Subtotal</th>
+                    <th>Total</th>
+                    {% if sale_order.is_editable %}<th></th>{% endif %}
+                </tr>
+                </thead>
+                <tbody>
+                {% for line in lines %}
+                    <tr>
+                        <td class="row-link-cell">
+                            {% if sale_order.is_editable %}
+                                <a href="{% url 'sale-order-line-detail-page' line.pk %}" class="row-link" aria-label="Edit {{ line.product.name }}"></a>
+                            {% endif %}
+                            <span class="above-row-link">{{ line.product.name }}</span>
+                        </td>
+                        <td class="above-row-link">{{ line.description|default:"—" }}</td>
+                        <td class="above-row-link">{{ line.quantity }}</td>
+                        <td class="above-row-link">{{ line.unit.short_code }}</td>
+                        <td class="above-row-link">₹{{ line.rate }}</td>
+                        <td class="above-row-link">{{ line.tax.name }}</td>
+                        <td class="above-row-link">₹{{ line.price_subtotal }}</td>
+                        <td class="above-row-link">₹{{ line.price_total }}</td>
+                        {% if sale_order.is_editable %}
+                            <td class="above-row-link">
+                                <form method="POST" action="{% url 'sale-order-line-remove' line.pk %}" class="inline-form">
+                                    {% csrf_token %}
+                                    <button type="submit" class="cancel-btn">Remove</button>
+                                </form>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% endfor %}
+                </tbody>
+            </table>
+        {% else %}
+            <p class="no-lines">No line items added yet.</p>
+        {% endif %}
+
+        {% if sale_order.is_editable %}
+            <div class="variant-actions">
+                <a href="{% url 'sale-order-line-add' sale_order.pk %}" class="cancel-btn">+ Add Line Item</a>
+            </div>
+        {% endif %}
+
+        <h3>Totals</h3>
+        <div class="totals-box">
+            <div><span class="label">Total Base Amount</span>₹{{ sale_order.total_base_amount }}</div>
+            <div><span class="label">Total Tax Amount</span>₹{{ sale_order.total_tax_amount }}</div>
+            <div class="grand-total"><span class="label">Total Amount</span>₹{{ sale_order.total_amount }}</div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

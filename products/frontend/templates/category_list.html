@@ -1,0 +1,76 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Categories</title>
+    <link rel="stylesheet" href="{% static 'css/products_list.css' %}">
+</head>
+
+<body>
+    <header>
+        <h1>Product Categories</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/contacts/">Contacts</a>
+            <a href="{% url 'products-list' %}">Products</a>
+            <a href="{% url 'category-list' %}">Categories</a>
+            <a href="{% url 'unit-list' %}">Units</a>
+            <a href="{% url 'tax-list' %}">Tax</a>
+            {% if user.is_authenticated %}
+                {% if can_manage_login %}
+                    <a href="{% url 'users-list' %}">Users</a>
+                {% endif %}
+                {% if user.is_superuser %}
+                    <a href="{% url 'manager-create-page' %}">Create Manager</a>
+                {% endif %}
+                <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <a href="{% url 'category_create' %}" class="button">Create</a>
+
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <div class="contacts-container">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Description</th>
+                <th>Products Using It</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for category in categories %}
+            <tr>
+                <td class="row-link-cell">
+                    <a href="{% url 'category-detail-page' category.pk %}" class="row-link" aria-label="View {{ category.name }}"></a>
+                    {{ category.id }}
+                </td>
+                <td>{{ category.name }}</td>
+                <td>{{ category.description|default:"—" }}</td>
+                <td>{{ category.products.count }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No categories available.</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

@@ -1,0 +1,185 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Order Details</title>
+    <link rel="stylesheet" href="{% static 'css/purchase.css' %}">
+</head>
+<body>
+
+{% include "purchase_header.html" with title="Purchase Order Details" %}
+
+<main>
+    <div class="form-container wide">
+        <div class="title-row">
+            <h2>{{ purchase_order.purchase_number }}</h2>
+            <span class="status-badge status-{{ purchase_order.status }}">{{ purchase_order.get_status_display }}</span>
+        </div>
+        {% include "purchase_messages.html" %}
+
+        <div class="status-actions">
+            {% if purchase_order.status == "draft" %}
+                <form method="POST" action="{% url 'purchase-order-confirm' purchase_order.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="save-btn">Confirm Purchase Order</button>
+                </form>
+                <form method="POST" action="{% url 'purchase-order-cancel' purchase_order.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="cancel-btn">Cancel Order</button>
+                </form>
+            {% elif purchase_order.status == "confirm" %}
+                <form method="POST" action="{% url 'purchase-order-cancel' purchase_order.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="cancel-btn">Cancel Order</button>
+                </form>
+                <form method="POST" action="{% url 'purchase-order-reset-to-draft' purchase_order.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="save-btn">Reset to Draft</button>
+                </form>
+            {% elif purchase_order.status == "cancel" %}
+                <form method="POST" action="{% url 'purchase-order-reset-to-draft' purchase_order.pk %}" class="inline-form">
+                    {% csrf_token %}
+                    <button type="submit" class="save-btn">Reset to Draft</button>
+                </form>
+            {% endif %}
+            {% if purchase_order.status == "confirm" %}
+                <div class="status-actions">
+                    <form method="POST" action="{% url 'stock-move-create-from-purchase-order' purchase_order.pk %}" class="inline-form">
+                        {% csrf_token %}
+                        <button type="submit" class="save-btn">Create Receipt</button>
+                    </form>
+                </div>
+            {% endif %}
+        </div>
+
+        {% if not purchase_order.is_editable %}
+            <p class="field-hint">This order is {{ purchase_order.get_status_display|lower }} - header and line items are locked. Reset to draft to make changes.</p>
+        {% endif %}
+
+        {% if purchase_order.is_editable %}
+            <form method="POST" action="{% url 'purchase-order-detail-page' purchase_order.pk %}">
+                {% csrf_token %}
+
+                <h3>Order Information</h3>
+                <div class="form-group">
+                    <label for="vendor">Vendor (Organisation)</label>
+                    <select id="vendor" name="vendor" required>
+                        {% for org in vendors %}
+                            <option value="{{ org.id }}" {% if org.id == purchase_order.vendor_id %}selected{% endif %}>{{ org.organisation_name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="vendor_reference">Vendor Reference</label>
+                    <input type="text" id="vendor_reference" name="vendor_reference" value="{{ purchase_order.vendor_reference }}">
+                </div>
+
+                {% include "purchase_order_bill_address.html" %}
+
+                <div class="form-group">
+                    <label for="order_date">Order Date</label>
+                    <input type="date" id="order_date" name="order_date" value="{{ purchase_order.order_date|date:'Y-m-d' }}">
+                </div>
+                <div class="form-group">
+                    <label for="delivery_date">Delivery Date</label>
+                    <input type="date" id="delivery_date" name="delivery_date" value="{{ purchase_order.delivery_date|date:'Y-m-d' }}">
+                </div>
+                <div class="form-group">
+                    <label for="payment_terms">Payment Terms</label>
+                    <input type="text" id="payment_terms" name="payment_terms" value="{{ purchase_order.payment_terms }}">
+                </div>
+                <div class="form-group">
+                    <label for="delivery_terms">Delivery Terms</label>
+                    <input type="text" id="delivery_terms" name="delivery_terms" value="{{ purchase_order.delivery_terms }}">
+                </div>
+                <div class="form-actions">
+                    <button type="submit" class="save-btn">Save</button>
+                    <a href="{% url 'purchase-orders-list' %}" class="cancel-btn">Back</a>
+                </div>
+            </form>
+        {% else %}
+            <h3>Order Information</h3>
+            <div class="readonly-grid">
+                <div><span class="label">Vendor</span>{{ purchase_order.vendor.display_name }}</div>
+                <div><span class="label">Vendor Reference</span>{{ purchase_order.vendor_reference|default:"—" }}</div>
+                <div><span class="label">Bill Address</span>{{ purchase_order.bill_address|default:"—" }}</div>
+                <div><span class="label">Order Date</span>{{ purchase_order.order_date|default:"—" }}</div>
+                <div><span class="label">Delivery Date</span>{{ purchase_order.delivery_date|default:"—" }}</div>
+                <div><span class="label">Payment Terms</span>{{ purchase_order.payment_terms|default:"—" }}</div>
+                <div><span class="label">Delivery Terms</span>{{ purchase_order.delivery_terms|default:"—" }}</div>
+            </div>
+            <div class="form-actions">
+                <a href="{% url 'purchase-orders-list' %}" class="cancel-btn">Back</a>
+            </div>
+        {% endif %}
+
+        <h3>Line Items</h3>
+        {% if lines %}
+            <div class="table-wrap">
+            <table class="line-table">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>Description</th>
+                        <th>Qty</th>
+                        <th>Unit</th>
+                        <th>Rate</th>
+                        <th>Tax</th>
+                        <th>Subtotal</th>
+                        <th>Total</th>
+                        <th>From Request</th>
+                        {% if purchase_order.is_editable %}<th></th>{% endif %}
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in lines %}
+                        <tr>
+                            <td>{{ line.product.name }}</td>
+                            <td>{{ line.description|default:"—" }}</td>
+                            <td>{{ line.quantity }}</td>
+                            <td>{{ line.unit.short_code }}</td>
+                            <td>₹{{ line.rate }}</td>
+                            <td>{{ line.tax.name }}</td>
+                            <td>₹{{ line.price_subtotal }}</td>
+                            <td>₹{{ line.price_total }}</td>
+                            <td>
+                                {% if line.purchase_request %}
+                                    <a href="{% url 'purchase-request-detail-page' line.purchase_request.pk %}">{{ line.purchase_request.request_number }}</a>
+                                {% else %}—{% endif %}
+                            </td>
+                            {% if purchase_order.is_editable %}
+                                <td class="row-actions">
+                                    <a href="{% url 'purchase-order-line-detail-page' line.pk %}" class="cancel-btn">Edit</a>
+                                    <form method="POST" action="{% url 'purchase-order-line-remove' line.pk %}" class="inline-form">
+                                        {% csrf_token %}
+                                        <button type="submit" class="cancel-btn">Remove</button>
+                                    </form>
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+        {% else %}
+            <p class="no-lines">No line items added yet.</p>
+        {% endif %}
+
+        {% if purchase_order.is_editable %}
+            <div class="variant-actions">
+                <a href="{% url 'purchase-order-line-add' purchase_order.pk %}" class="cancel-btn">+ Add Line Item</a>
+            </div>
+        {% endif %}
+
+        <h3>Totals</h3>
+        <div class="totals-box">
+            <div><span class="label">Total Base Amount</span>₹{{ purchase_order.total_base_amount }}</div>
+            <div><span class="label">Total Tax Amount</span>₹{{ purchase_order.total_tax_amount }}</div>
+            <div class="grand-total"><span class="label">Total Amount</span>₹{{ purchase_order.total_amount }}</div>
+        </div>
+    </div>
+</main>
+</body>
+</html>

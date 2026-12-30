@@ -1,0 +1,126 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Line Item</title>
+    <link rel="stylesheet" href="{% static 'css/sale_order_create.css' %}">
+</head>
+
+<body>
+
+<header>
+    <h1>Add Line Item</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/contacts/">Contacts</a>
+        <a href="/products/">Products</a>
+        <a href="{% url 'sale-orders-list' %}">Sale Orders</a>
+        {% if user.is_authenticated %}
+            {% if can_manage_login %}
+                <a href="{% url 'users-list' %}">Users</a>
+            {% endif %}
+            {% if user.is_superuser %}
+                <a href="{% url 'manager-create-page' %}">Create Manager</a>
+            {% endif %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <h2>Add Item to {{ sale_order.sale_number }}</h2>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="POST" action="{% url 'sale-order-line-add' sale_order.pk %}">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="product">Product</label>
+                <select id="product" name="product" required>
+                    <option value="">Select Product</option>
+                    {% for p in products %}
+                        <option value="{{ p.id }}"
+                                data-unit="{{ p.unit_id }}"
+                                data-tax="{{ p.tax_id }}"
+                                data-rate="{{ p.price }}">
+                            {{ p.name }} ({{ p.get_product_type_display }}) - ₹{{ p.price }}
+                        </option>
+                    {% endfor %}
+                </select>
+                <p class="field-hint">Selecting a product fills in its default unit, tax and rate - all editable below.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="3"></textarea>
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" name="quantity" step="0.01" min="0.01" value="1" required>
+            </div>
+            <div class="form-group">
+                <label for="unit">Unit</label>
+                <select id="unit" name="unit" required>
+                    <option value="">Select Unit</option>
+                    {% for unit in units %}
+                        <option value="{{ unit.id }}">{{ unit.name }} ({{ unit.short_code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tax">Tax Slab</label>
+                <select id="tax" name="tax" required>
+                    <option value="">Select Tax</option>
+                    {% for tax in taxes %}
+                        <option value="{{ tax.id }}">{{ tax.name }} ({{ tax.rate }}%)</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="rate">Rate (₹)</label>
+                <input type="number" id="rate" name="rate" step="0.01" min="0" required>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'sale-order-detail-page' sale_order.pk %}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="create-btn">Add Line Item</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script>
+    const productSelect = document.getElementById("product");
+    const unitSelect = document.getElementById("unit");
+    const taxSelect = document.getElementById("tax");
+    const rateInput = document.getElementById("rate");
+
+    productSelect.addEventListener("change", function () {
+        const selected = this.options[this.selectedIndex];
+        const unitId = selected.getAttribute("data-unit");
+        const taxId = selected.getAttribute("data-tax");
+        const rate = selected.getAttribute("data-rate");
+
+        if (unitId) unitSelect.value = unitId;
+        if (taxId) taxSelect.value = taxId;
+        if (rate) rateInput.value = rate;
+    });
+</script>
+
+</body>
+</html>

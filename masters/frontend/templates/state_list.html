@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>States</title>
+    <link rel="stylesheet" href="{% static 'css/masters.css' %}">
+</head>
+<body>
+
+<header>
+    <h1>States</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="{% url 'contacts-list' %}">Contacts</a>
+        <a href="{% url 'countries-list' %}">Countries</a>
+        <a href="{% url 'states-list' %}">States</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="list-container">
+        <div class="list-top">
+            <h2>All States</h2>
+            {% if can_manage %}
+                <a href="{% url 'state-create' %}{% if selected_country %}?country={{ selected_country }}{% endif %}" class="button">Add State</a>
+            {% endif %}
+        </div>
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {% if message.tags == 'error' %}error{% else %}success{% endif %}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+        <form method="GET" class="filter-form">
+            <label for="country">Country</label>
+            <select id="country" name="country" onchange="this.form.submit()">
+                <option value="">All countries</option>
+                {% for co in countries %}
+                    <option value="{{ co.pk }}" {% if selected_country == co.pk|stringformat:"s" %}selected{% endif %}>{{ co.name }}</option>
+                {% endfor %}
+            </select>
+        </form>
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Short Name</th>
+                    <th>Country</th>
+                    {% if can_manage %}<th>Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for state in states %}
+                    <tr>
+                        <td>{{ state.id }}</td>
+                        <td>{{ state.name }}</td>
+                        <td>{{ state.short_name }}</td>
+                        <td>{{ state.country.name }}</td>
+                        {% if can_manage %}
+                            <td class="actions">
+                                <a href="{% url 'state-edit' state.pk %}">Edit</a>
+                                <form method="POST" action="{% url 'state-delete' state.pk %}"
+                                      onsubmit="return confirm('Delete {{ state.name|escapejs }}?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="link-danger">Delete</button>
+                                </form>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="{% if can_manage %}5{% else %}4{% endif %}">No states available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

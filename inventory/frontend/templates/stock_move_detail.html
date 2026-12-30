@@ -1,0 +1,161 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Move</title>
+    <link rel="stylesheet" href="{% static 'css/inventory.css' %}">
+</head>
+<body>
+
+{% include "inventory_header.html" with title="Stock Move" %}
+
+<main>
+    <div class="form-container wide">
+        <div class="title-row">
+            <h2>{{ move.reference }}</h2>
+            <span class="status-badge status-{{ move.status }}">{{ move.get_status_display }}</span>
+        </div>
+        {% include "inventory_messages.html" %}
+
+        {% if not move.is_editable %}
+            <p class="field-hint">This move is {{ move.get_status_display|lower }} and can no longer be changed.</p>
+        {% endif %}
+
+        <form method="POST" action="{% url 'stock-move-detail-page' move.pk %}">
+            {% csrf_token %}
+
+            <h3>Delivery Information</h3>
+            <div class="info-grid">
+                <div class="form-group">
+                    <label>Contact</label>
+                    <input type="text" value="{{ move.contact.display_name|default:'' }}" readonly>
+                </div>
+                <div class="form-group">
+                    <label>Origin</label>
+                    <input type="text" value="{{ move.origin }}" readonly>
+                    {% if move.sale_order %}
+                        <a class="small-link" href="{% url 'sale-order-detail-page' move.sale_order.pk %}">Open sale order {{ move.sale_order.sale_number }}</a>
+                    {% elif move.purchase_order %}
+                        <a class="small-link" href="{% url 'purchase-order-detail-page' move.purchase_order.pk %}">Open purchase order {{ move.purchase_order.purchase_number }}</a>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label>Expected Date</label>
+                    <input type="text" value="{{ move.expected_date|date:'d-m-Y' }}" readonly>
+                </div>
+                <div class="form-group">
+                    <label for="move_type">Move Type</label>
+                    {% if move.is_editable %}
+                        <select id="move_type" name="move_type">
+                            {% for value, label in move_types %}
+                                <option value="{{ value }}" {% if move.move_type == value %}selected{% endif %}>{{ label }}</option>
+                            {% endfor %}
+                        </select>
+                    {% else %}
+                        <input type="text" value="{{ move.get_move_type_display }}" readonly>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label for="delivery_date">Delivery Date</label>
+                    {% if move.is_editable %}
+                        <input type="date" id="delivery_date" name="delivery_date" value="{{ move.delivery_date|date:'Y-m-d' }}">
+                    {% else %}
+                        <input type="text" value="{{ move.delivery_date|date:'d-m-Y' }}" readonly>
+                    {% endif %}
+                </div>
+                <div class="form-group">
+                    <label>Status</label>
+                    <input type="text" value="{{ move.get_status_display }}" readonly>
+                </div>
+            </div>
+            {% if move.backorder_of %}
+                <p class="field-hint">Backorder of <a href="{% url 'stock-move-detail-page' move.backorder_of.pk %}">{{ move.backorder_of.reference }}</a></p>
+            {% endif %}
+            {% for b in move.backorders.all %}
+                <p class="field-hint">Backorder created: <a href="{% url 'stock-move-detail-page' b.pk %}">{{ b.reference }}</a> ({{ b.get_status_display }})</p>
+            {% endfor %}
+
+            <h3>Lines</h3>
+            <div class="table-wrap">
+            <table class="line-table move-lines">
+                <thead>
+                    <tr>
+                        <th>Product</th>
+                        <th>{% if move.move_type == "inward" %}Purchase Order Line{% else %}Sale Order Line{% endif %}</th>
+                        <th>Demand</th>
+                        <th>Quantity</th>
+                        <th>Unit</th>
+                        <th>Location</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for line in lines %}
+                        <tr>
+                            <td>{{ line.product.name }}</td>
+                            <td>{% if move.move_type == "inward" %}{{ line.purchase_order_line|default:"—" }}{% else %}{{ line.sale_order_line|default:"—" }}{% endif %}</td>
+                            <td>{{ line.demand_text }}</td>
+                            {% if move.is_editable %}
+                                <td><input type="number" name="quantity_{{ line.pk }}" min="0" max="{{ line.demand_text }}" step="0.0001" value="{{ line.quantity_text }}"></td>
+                                <td>{{ line.unit.short_code }}</td>
+                                <td>
+                                    {% if move.move_type == "inward" %}
+                                        <select name="locations_{{ line.pk }}">
+                                            <option value="">Select location</option>
+                                            {% for opt in line.location_options %}
+                                                <option value="{{ opt.pk }}" {% if opt.pk == line.selected_id %}selected{% endif %}>{{ opt.name }}{% if opt.available != "0" %} - {{ opt.available }} {{ line.unit.short_code }} in stock{% endif %}</option>
+                                            {% endfor %}
+                                        </select>
+                                    {% elif line.location_options %}
+                                        <select name="locations_{{ line.pk }}" multiple size="3">
+                                            {% for opt in line.location_options %}
+                                                <option value="{{ opt.pk }}" {% if opt.pk in line.selected_ids %}selected{% endif %}>{{ opt.name }} - {{ opt.available }} {{ line.unit.short_code }} available</option>
+                                            {% endfor %}
+                                        </select>
+                                    {% else %}
+                                        <span class="no-stock">No stock available</span>
+                                    {% endif %}
+                                </td>
+                            {% else %}
+                                <td>{{ line.quantity_text }}</td>
+                                <td>{{ line.unit.short_code }}</td>
+                                <td>
+                                    {% for loc in line.locations.all %}{{ loc.display_name }}{% if not forloop.last %}<br>{% endif %}{% empty %}—{% endfor %}
+                                </td>
+                            {% endif %}
+                        </tr>
+                    {% empty %}
+                        <tr><td colspan="6">No lines.</td></tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            </div>
+            {% if move.is_editable %}
+                {% if move.move_type == "inward" %}
+                    <p class="field-hint">Quantity is what is added to stock when you validate; it cannot be more than the demand. Choose the location it goes into before validating - if that location holds none of the product yet, a stock record is created for it.</p>
+                {% else %}
+                    <p class="field-hint">Quantity is what actually leaves the stock when you validate; it cannot be more than the demand. Hold Ctrl (Cmd on Mac) to pick more than one location - stock is taken from them in the order they are listed.</p>
+                {% endif %}
+            {% endif %}
+
+            <div class="form-actions">
+                <a href="{% if move.sale_order %}{% url 'sale-order-detail-page' move.sale_order.pk %}{% elif move.purchase_order %}{% url 'purchase-order-detail-page' move.purchase_order.pk %}{% else %}{% url 'stock-moves-list' %}{% endif %}" class="cancel-btn">Back</a>
+                {% if move.is_editable %}
+                    <button type="submit" name="action" value="save" class="cancel-btn">Save</button>
+                    <button type="submit" name="action" value="validate" class="save-btn">Validate</button>
+                {% endif %}
+            </div>
+        </form>
+
+        {% if move.is_editable %}
+            <form method="POST" action="{% url 'stock-move-detail-page' move.pk %}" class="cancel-delivery" onsubmit="return confirm('Cancel this move?');">
+                {% csrf_token %}
+                <input type="hidden" name="action" value="cancel">
+                <button type="submit" class="link-danger">Cancel this move</button>
+            </form>
+        {% endif %}
+    </div>
+</main>
+</body>
+</html>

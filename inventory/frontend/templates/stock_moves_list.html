@@ -1,0 +1,79 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Stock Moves</title>
+    <link rel="stylesheet" href="{% static 'css/inventory.css' %}">
+</head>
+<body>
+
+{% include "inventory_header.html" with title="Stock Moves" %}
+
+<main>
+    <div class="list-container">
+        <div class="list-top">
+            <h2>Deliveries &amp; Receipts</h2>
+        </div>
+        {% include "inventory_messages.html" %}
+        <form method="GET" class="filters">
+            <div class="filter-item">
+                <label for="move_type">Move Type</label>
+                <select id="move_type" name="move_type" onchange="this.form.submit()">
+                    <option value="">All types</option>
+                    {% for value, label in type_choices %}
+                        <option value="{{ value }}" {% if selected_type == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="filter-item">
+                <label for="status">Status</label>
+                <select id="status" name="status" onchange="this.form.submit()">
+                    <option value="">All statuses</option>
+                    {% for value, label in status_choices %}
+                        <option value="{{ value }}" {% if selected_status == value %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            {% if selected_status or selected_type %}
+                <div class="filter-item filter-reset"><a href="{% url 'stock-moves-list' %}">Clear filters</a></div>
+            {% endif %}
+        </form>
+        <p class="field-hint">A delivery is created from a confirmed sale order ("Create Delivery"), and a receipt from a confirmed purchase order ("Create Receipt").</p>
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Reference</th>
+                    <th>Move Type</th>
+                    <th>Contact</th>
+                    <th>Origin</th>
+                    <th>Expected Date</th>
+                    <th>Delivery Date</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for m in moves %}
+                    <tr>
+                        <td>{{ m.reference }}</td>
+                        <td>{{ m.get_move_type_display }}</td>
+                        <td>{{ m.contact.display_name|default:"—" }}</td>
+                        <td>{{ m.origin|default:"—" }}</td>
+                        <td>{{ m.expected_date|date:"d-m-Y"|default:"—" }}</td>
+                        <td>{{ m.delivery_date|date:"d-m-Y"|default:"—" }}</td>
+                        <td><span class="status-badge status-{{ m.status }}">{{ m.get_status_display }}</span></td>
+                        <td><a href="{% url 'stock-move-detail-page' m.pk %}">View</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8">No stock moves found.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

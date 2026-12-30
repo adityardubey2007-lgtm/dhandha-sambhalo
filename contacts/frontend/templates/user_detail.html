@@ -1,0 +1,100 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Details</title>
+    <link rel="stylesheet" href="{% static 'css/contact_detail.css' %}">
+</head>
+
+<body>
+<header>
+    <h1>User Details</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/contacts/">Contacts</a>
+        {% if can_manage_login %}
+            <a href="{% url 'users-list' %}">Users</a>
+        {% endif %}
+        {% if user.is_superuser %}
+            <a href="{% url 'manager-create-page' %}">Create Manager</a>
+        {% endif %}
+        <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <h2>{{ target_user.username }}</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p style="padding: 12px 15px; border-radius: 5px; margin-bottom: 20px; {% if message.tags == 'error' %}background:#fdecea;color:#b3261e;{% else %}background:#e6f4ea;color:#1e7b34;{% endif %}">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'user-detail-page' target_user.pk %}">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="username">Username</label>
+                <input type="text" id="username" value="{{ target_user.username }}" readonly>
+            </div>
+            <div class="form-group">
+                <label for="role">Role</label>
+                <input type="text" id="role" value="{{ role }}" readonly>
+            </div>
+
+            <h3>Basic Information</h3>
+            <div class="form-group">
+                <label for="first_name">First Name</label>
+                <input type="text" id="first_name" name="first_name" value="{{ target_user.first_name }}">
+            </div>
+            <div class="form-group">
+                <label for="last_name">Last Name</label>
+                <input type="text" id="last_name" name="last_name" value="{{ target_user.last_name }}">
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email" value="{{ target_user.email }}">
+            </div>
+
+            <h3>Access</h3>
+            <div class="checkbox-group">
+                <input type="checkbox" id="is_active" name="is_active" {% if target_user.is_active %}checked{% endif %}>
+                <label for="is_active">Active (can log in)</label>
+            </div>
+
+            {% if can_change_role %}
+                <div class="checkbox-group">
+                    <input type="checkbox" id="is_manager" name="is_manager" {% if is_manager_flag %}checked{% endif %}>
+                    <label for="is_manager">Manager</label>
+                </div>
+            {% endif %}
+
+            <div class="form-group">
+                <label for="password">Reset Password</label>
+                <input type="password" id="password" name="password" placeholder="Leave blank to keep current password">
+            </div>
+
+            {% if person %}
+                <h3>Linked Contact</h3>
+                <div class="form-group">
+                    <label>Contact</label>
+                    <input type="text" value="{{ person.display_name }}" readonly>
+                </div>
+            {% endif %}
+
+            <div class="form-actions">
+                <button type="submit" class="save-btn">Save</button>
+                <a href="{% url 'users-list' %}" class="cancel-btn">Back</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

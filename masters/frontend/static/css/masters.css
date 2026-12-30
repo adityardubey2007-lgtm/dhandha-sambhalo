@@ -1,0 +1,140 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6f9;
+    color: #222;
+}
+
+header {
+    background: #1f2d3d;
+    color: #fff;
+    padding: 14px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+header h1 { margin: 0; font-size: 22px; }
+
+nav a {
+    color: #cfd8e3;
+    text-decoration: none;
+    margin-left: 18px;
+}
+
+nav a:hover { color: #fff; }
+
+main { padding: 30px; }
+
+.form-container,
+.list-container {
+    background: #fff;
+    border-radius: 8px;
+    padding: 25px 30px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    margin: 0 auto;
+}
+
+.form-container { max-width: 520px; }
+.list-container { max-width: 960px; }
+
+h2 { margin-top: 0; }
+
+.list-top {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.list-top h2 { margin: 0; }
+
+.button,
+.save-btn {
+    background: #2563eb;
+    color: #fff;
+    border: 0;
+    border-radius: 5px;
+    padding: 9px 16px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.button:hover,
+.save-btn:hover { background: #1d4ed8; }
+
+.cancel-btn {
+    color: #444;
+    text-decoration: none;
+    padding: 9px 16px;
+}
+
+.form-group { margin-bottom: 18px; }
+
+.form-group label,
+.filter-form label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+input[type="text"],
+select {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd2d9;
+    border-radius: 5px;
+    font-size: 14px;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.filter-form { max-width: 280px; margin-bottom: 18px; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e9ee;
+}
+
+th { background: #f0f3f7; }
+
+td.actions { display: flex; gap: 14px; align-items: center; }
+td.actions form { margin: 0; }
+td.actions a { color: #2563eb; text-decoration: none; }
+
+.link-danger {
+    background: none;
+    border: 0;
+    padding: 0;
+    color: #b3261e;
+    cursor: pointer;
+    font-size: 14px;
+}
+
+.message {
+    padding: 12px 15px;
+    border-radius: 5px;
+    margin-bottom: 20px;
+}
+
+.message.error { background: #fdecea; color: #b3261e; }
+.message.success { background: #e6f4ea; color: #1e7b34; }

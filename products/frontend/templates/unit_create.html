@@ -1,0 +1,70 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Unit</title>
+    <link rel="stylesheet" href="{% static 'css/products_create.css' %}">
+</head>
+
+<body>
+
+<header>
+    <h1>Create Unit</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/contacts/">Contacts</a>
+        <a href="{% url 'products-list' %}">Products</a>
+        <a href="{% url 'category-list' %}">Categories</a>
+        <a href="{% url 'unit-list' %}">Units</a>
+        <a href="{% url 'tax-list' %}">Tax</a>
+        {% if user.is_authenticated %}
+            {% if can_manage_login %}
+                <a href="{% url 'users-list' %}">Users</a>
+            {% endif %}
+            {% if user.is_superuser %}
+                <a href="{% url 'manager-create-page' %}">Create Manager</a>
+            {% endif %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <h2>Create New Unit</h2>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="POST" action="{% url 'unit_create' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="name">Unit Name</label>
+                <input type="text" id="name" name="name" placeholder="e.g. Pieces" required>
+            </div>
+            <div class="form-group">
+                <label for="short_code">Short Code</label>
+                <input type="text" id="short_code" name="short_code" placeholder="e.g. pcs" required>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'unit-list' %}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="create-btn">Create Unit</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>

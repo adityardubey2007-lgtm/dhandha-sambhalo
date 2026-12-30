@@ -1,0 +1,71 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unit Details</title>
+    <link rel="stylesheet" href="{% static 'css/products_detail.css' %}">
+</head>
+
+<body>
+<header>
+    <h1>Unit Details</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/contacts/">Contacts</a>
+        <a href="{% url 'products-list' %}">Products</a>
+        <a href="{% url 'category-list' %}">Categories</a>
+        <a href="{% url 'unit-list' %}">Units</a>
+        <a href="{% url 'tax-list' %}">Tax</a>
+        {% if user.is_authenticated %}
+            {% if can_manage_login %}
+                <a href="{% url 'users-list' %}">Users</a>
+            {% endif %}
+            {% if user.is_superuser %}
+                <a href="{% url 'manager-create-page' %}">Create Manager</a>
+            {% endif %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <h2>{{ unit.name }}</h2>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="POST" action="{% url 'unit-detail-page' unit.pk %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="name">Unit Name</label>
+                <input type="text" id="name" name="name" value="{{ unit.name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="short_code">Short Code</label>
+                <input type="text" id="short_code" name="short_code" value="{{ unit.short_code }}" required>
+            </div>
+            <div class="form-group">
+                <label>Products Using This Unit</label>
+                <input type="text" value="{{ unit.products.count }}" readonly>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="save-btn">Save</button>
+                <a href="{% url 'unit-list' %}" class="cancel-btn">Back</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

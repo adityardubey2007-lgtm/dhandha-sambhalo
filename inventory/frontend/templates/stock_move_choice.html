@@ -1,0 +1,61 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Validate</title>
+    <link rel="stylesheet" href="{% static 'css/inventory.css' %}">
+</head>
+<body>
+
+{% include "inventory_header.html" with title="Validate" %}
+
+<main>
+    <div class="form-container wide">
+        <h2>{{ move.reference }} - some quantities are less than the demand</h2>
+        {% include "inventory_messages.html" %}
+        <div class="table-wrap">
+        <table class="line-table">
+            <thead>
+                <tr>
+                    <th>Product</th>
+                    <th>Demand</th>
+                    <th>Quantity</th>
+                    <th>Remaining</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for line in short_lines %}
+                    <tr>
+                        <td>{{ line.product }}</td>
+                        <td>{{ line.demand }} {{ line.unit }}</td>
+                        <td>{{ line.quantity }} {{ line.unit }}</td>
+                        <td>{{ line.remaining }} {{ line.unit }}</td>
+                    </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+
+        <p>What should happen to the quantity that is not being delivered?</p>
+
+        <form method="POST" action="{% url 'stock-move-detail-page' move.pk %}" class="choice-list">
+            {% csrf_token %}
+            <div class="choice">
+                <button type="submit" name="action" value="discard" class="cancel-btn">Discard</button>
+                <span>Do not validate now. Go back and change the quantities.</span>
+            </div>
+            <div class="choice">
+                <button type="submit" name="action" value="close" class="save-btn">Close</button>
+                <span>Validate with the quantities entered. {% if move.move_type == "inward" %}They are added to stock and the rest is left unreceived (no backorder).{% else %}They are taken out of stock and the rest is left undelivered (no backorder).{% endif %}</span>
+            </div>
+            <div class="choice">
+                <button type="submit" name="action" value="open" class="save-btn">Open</button>
+                <span>Validate with the quantities entered, then create a new {% if move.move_type == "inward" %}receipt{% else %}delivery{% endif %} (backorder) for the remaining quantities.</span>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

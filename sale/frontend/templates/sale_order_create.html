@@ -1,0 +1,96 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Sale Order</title>
+    <link rel="stylesheet" href="{% static 'css/sale_order_create.css' %}">
+</head>
+
+<body>
+
+<header>
+    <h1>Create Sale Order</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/contacts/">Contacts</a>
+        <a href="/products/">Products</a>
+        <a href="{% url 'sale-orders-list' %}">Sale Orders</a>
+        {% if user.is_authenticated %}
+            {% if can_manage_login %}
+                <a href="{% url 'users-list' %}">Users</a>
+            {% endif %}
+            {% if user.is_superuser %}
+                <a href="{% url 'manager-create-page' %}">Create Manager</a>
+            {% endif %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <h2>Create New Sale Order</h2>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="POST" action="{% url 'sale-order-create' %}">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="customer">Customer (Organisation)</label>
+                <select id="customer" name="customer" required>
+                    <option value="">Select Customer</option>
+                    {% for org in customers %}
+                        <option value="{{ org.id }}">{{ org.organisation_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+
+            {% include "sale_order_addresses.html" %}
+
+            <div class="form-group">
+                <label for="quotation_date">Quotation Date</label>
+                <input type="date" id="quotation_date" name="quotation_date">
+            </div>
+            <div class="form-group">
+                <label for="sale_order_date">Sale Order Date</label>
+                <input type="date" id="sale_order_date" name="sale_order_date">
+            </div>
+            <div class="form-group">
+                <label for="delivery_date">Delivery Date</label>
+                <input type="date" id="delivery_date" name="delivery_date">
+            </div>
+
+            <div class="form-group">
+                <label for="payment_terms">Payment Terms</label>
+                <input type="text" id="payment_terms" name="payment_terms" placeholder="e.g. Net 30">
+            </div>
+            <div class="form-group">
+                <label for="delivery_terms">Delivery Terms</label>
+                <input type="text" id="delivery_terms" name="delivery_terms" placeholder="e.g. FOB Destination">
+            </div>
+
+            <p class="field-hint">Line items can be added on the next page once this order is created.</p>
+
+            <div class="form-actions">
+                <a href="{% url 'sale-orders-list' %}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="create-btn">Create Sale Order</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>

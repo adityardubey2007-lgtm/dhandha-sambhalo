@@ -1,0 +1,54 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Orders</title>
+    <link rel="stylesheet" href="{% static 'css/purchase.css' %}">
+</head>
+<body>
+
+{% include "purchase_header.html" with title="Purchase Orders" %}
+
+<main>
+    <div class="list-container">
+        <div class="list-top">
+            <h2>All Purchase Orders</h2>
+            <a href="{% url 'purchase-order-create' %}" class="button">Create Purchase Order</a>
+        </div>
+        {% include "purchase_messages.html" %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Order No.</th>
+                    <th>Vendor</th>
+                    <th>Vendor Reference</th>
+                    <th>Status</th>
+                    <th>Order Date</th>
+                    <th>Delivery Date</th>
+                    <th>Total</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for po in purchase_orders %}
+                    <tr>
+                        <td>{{ po.purchase_number }}</td>
+                        <td>{{ po.vendor.display_name }}</td>
+                        <td>{{ po.vendor_reference|default:"—" }}</td>
+                        <td><span class="status-badge status-{{ po.status }}">{{ po.get_status_display }}</span></td>
+                        <td>{{ po.order_date|default:"—" }}</td>
+                        <td>{{ po.delivery_date|default:"—" }}</td>
+                        <td>₹{{ po.total_amount }}</td>
+                        <td><a href="{% url 'purchase-order-detail-page' po.pk %}">View</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="8">No purchase orders available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

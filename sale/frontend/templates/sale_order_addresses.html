@@ -1,0 +1,73 @@
+{% comment %}
+    Delivery / invoice address selects for a sale order.
+    Include this inside the sale order <form>, right after the Customer field, in both
+    sale_order_create.html and sale_order_detail.html:
+        include "sale_order_addresses.html"
+    Needs `address_map` in the context (the views already pass it).
+{% endcomment %}
+<div class="form-group">
+    <label for="delivery_address">Delivery Address</label>
+    <select id="delivery_address" name="delivery_address"
+            data-selected="{{ sale_order.delivery_address_id|default:'' }}"
+            {% if sale_order and not sale_order.is_editable %}disabled{% endif %}>
+        <option value="">Select a customer first</option>
+    </select>
+</div>
+
+<div class="form-group">
+    <label for="invoice_address">Invoice Address</label>
+    <select id="invoice_address" name="invoice_address"
+            data-selected="{{ sale_order.invoice_address_id|default:'' }}"
+            {% if sale_order and not sale_order.is_editable %}disabled{% endif %}>
+        <option value="">Select a customer first</option>
+    </select>
+</div>
+
+{{ address_map|json_script:"sale-address-map" }}
+<script>
+    (function () {
+        const customer = document.querySelector('select[name="customer"]');
+        const deliverySelect = document.getElementById("delivery_address");
+        const invoiceSelect = document.getElementById("invoice_address");
+        const mapEl = document.getElementById("sale-address-map");
+        if (!customer || !deliverySelect || !invoiceSelect || !mapEl) return;
+        const addressMap = JSON.parse(mapEl.textContent);
+
+        // Refill one dropdown with the chosen customer's addresses.
+        //   keepSaved   - re-select the address already saved on the order (page load)
+        //   pickDefault - otherwise pre-select the customer's first address (customer changed)
+        function fill(select, kind, label, keepSaved, pickDefault) {
+            const options = (addressMap[customer.value] || {})[kind] || [];
+            const saved = keepSaved ? select.dataset.selected : "";
+
+            select.innerHTML = "";
+            const blank = document.createElement("option");
+            blank.value = "";
+            blank.textContent = !customer.value
+                ? "Select a customer first"
+                : options.length ? "Select " + label + " address" : "No " + label + " address available";
+            select.appendChild(blank);
+
+            options.forEach(function (o) {
+                const opt = document.createElement("option");
+                opt.value = String(o.id);
+                opt.textContent = o.text;
+                select.appendChild(opt);
+            });
+
+            if (saved && options.some(function (o) { return String(o.id) === saved; })) {
+                select.value = saved;
+            } else if (!keepSaved && pickDefault && options.length) {
+                select.value = String(options[0].id);
+            }
+        }
+
+        function refresh(keepSaved) {
+            fill(deliverySelect, "delivery", "delivery", keepSaved, true);
+            fill(invoiceSelect, "invoice", "invoice", keepSaved, true);
+        }
+
+        customer.addEventListener("change", function () { refresh(false); });
+        refresh(true);
+    })();
+</script>

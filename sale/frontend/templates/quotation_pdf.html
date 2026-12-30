@@ -1,0 +1,42 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sale Order Details</title>
+<!--    <link rel="stylesheet" href="{% static 'css/sale_order_detail.css' %}">-->
+</head>
+
+<body>
+    <table class="table">
+        <thead>
+            <tr>
+                <th colspan="12">
+                    <h1>Shivam Construction</h1>
+                </th>
+            </tr>
+            <tr>
+                <th colspan="12">C/301, Shalini Complex CHS, Opp. Garden City, Deepak Hospital Road, Mira road East, Thane: 401107, Maharashtra, India</th>
+            </tr>
+            <tr>
+                <th colspan="4">8291212213</th>
+                <th colspan="4">shivam@construction.com</th>
+                <th colspan="4">www.shivamconstruction.com</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr>
+                <td colspan="6">
+                    <b>Billed To:</b><br/>
+                    {{ sale_order.customer.organisation_name }}<br/>
+                    {{ sale_order.customer.address }}<br/>
+                    {{ sale_order.customer.email }}<br/>
+                    {{ sale_order.customer.phone }}
+                </td>
+            </tr>
+        </tbody>
+    </table>
+</body>
+</html>

@@ -1,0 +1,95 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Users List</title>
+
+    <link
+            rel="stylesheet"
+            href="{% static 'css/users_list.css' %}"
+    >
+</head>
+
+<body>
+    <header>
+        <h1>Users List</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/contacts/">Contacts</a>
+            <a href="{% url 'users-list' %}">Users</a>
+            {% if user.is_authenticated %}
+                {% if user.is_superuser %}
+                    <a href="{% url 'manager-create-page' %}">Create Manager</a>
+                {% endif %}
+                <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <div class="users-container">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Username</th>
+                <th>First Name</th>
+                <th>Last Name</th>
+                <th>Email</th>
+                <th>Role</th>
+                <th>Active</th>
+                <th>Joined On</th>
+                <th>Linked Contact</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for u in users %}
+            <tr>
+                <td>
+                    <a href="{% url 'user-detail-page' u.id %}" class="row-link" aria-label="View {{ u.username }}"></a>
+                    {{ u.id }}
+                </td>
+                <td>{{ u.username }}</td>
+                <td>{{ u.first_name }}</td>
+                <td>{{ u.last_name }}</td>
+                <td>{{ u.email }}</td>
+                <td>
+                    <span class="role-badge {% if u.role == 'Superuser' %}role-superuser{% elif u.role == 'Manager' %}role-manager{% else %}role-user{% endif %}">
+                        {{ u.role }}
+                    </span>
+                </td>
+                <td>
+                    <span class="status-dot {% if u.is_active %}status-active{% else %}status-inactive{% endif %}"></span>{% if u.is_active %}Active{% else %}Inactive{% endif %}
+                </td>
+                <td>{{ u.date_joined }}</td>
+                <td class="above-row-link">
+                    {% if u.person %}
+                        <a href="{% url 'contacts-detail-page' u.person.pk %}">{{ u.person.display_name }}</a>
+                    {% else %}
+                        <span class="no-contact">&mdash;</span>
+                    {% endif %}
+                </td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="9">No users available.</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

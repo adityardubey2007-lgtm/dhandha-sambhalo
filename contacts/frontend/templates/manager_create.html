@@ -1,0 +1,71 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Manager</title>
+    <link rel="stylesheet" href="{% static 'css/contact_create.css' %}">
+</head>
+
+<body>
+
+<header>
+    <h1>Create Manager</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/contacts/">Contacts</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <h2>Create a New Manager</h2>
+
+        {% if messages %}
+            {% for message in messages %}
+                <p style="padding: 12px 15px; border-radius: 5px; margin-bottom: 20px; {% if message.tags == 'error' %}background:#fdecea;color:#b3261e;{% else %}background:#e6f4ea;color:#1e7b34;{% endif %}">
+                    {{ message }}
+                </p>
+            {% endfor %}
+        {% endif %}
+
+        <form method="POST" action="{% url 'manager-create-page' %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="first_name">First Name</label>
+                <input type="text" id="first_name" name="first_name">
+            </div>
+            <div class="form-group">
+                <label for="last_name">Last Name</label>
+                <input type="text" id="last_name" name="last_name">
+            </div>
+            <div class="form-group">
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email">
+            </div>
+            <div class="form-group">
+                <label for="username">Login (username)</label>
+                <input type="text" id="username" name="username" required>
+            </div>
+            <div class="form-group">
+                <label for="password">Password</label>
+                <input type="password" id="password" name="password" required>
+            </div>
+            <div class="form-actions">
+                <a href="{% url 'contacts-list' %}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="create-btn">Create Manager</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,50 @@
+{# One delivery/invoice address as a table row. `addr` is set for existing rows, empty for the blank template. #}
+<tr class="address-row">
+    <td>
+        <input type="hidden" data-field="id" value="{{ addr.pk|default:'' }}">
+        <textarea data-field="address" rows="2">{{ addr.address }}</textarea>
+    </td>
+    <td><input type="text" data-field="pincode" maxlength="10" value="{{ addr.pincode }}"></td>
+    <td><input type="text" data-field="city" maxlength="100" value="{{ addr.city }}"></td>
+    <td>
+        <select data-field="state">
+            <option value="">Select State</option>
+            {% for s in states %}
+                <option value="{{ s.pk }}" {% if addr and addr.state_id == s.pk %}selected{% endif %}>{{ s.name }}</option>
+            {% endfor %}
+        </select>
+    </td>
+    <td>
+        <select data-field="country">
+            <option value="">Select Country</option>
+            {% for co in countries %}
+                <option value="{{ co.pk }}" {% if addr and addr.country_id == co.pk %}selected{% endif %}>{{ co.name }}</option>
+            {% endfor %}
+        </select>
+    </td>
+    <td>
+<!--        <button type="button" class="remove-address-btn">Remove</button>-->
+        <button
+            type="button"
+            class="remove-address-btn"
+            title="Remove address"
+            aria-label="Remove address">
+            <svg xmlns="http://www.w3.org/2000/svg"
+                 width="16"
+                 height="16"
+                 viewBox="0 0 24 24"
+                 fill="none"
+                 stroke="currentColor"
+                 stroke-width="2"
+                 stroke-linecap="round"
+                 stroke-linejoin="round"
+                 aria-hidden="true">
+                <polyline points="3 6 5 6 21 6"></polyline>
+                <path d="M19 6l-1 14H6L5 6"></path>
+                <path d="M10 11v6"></path>
+                <path d="M14 11v6"></path>
+                <path d="M9 6V4h6v2"></path>
+            </svg>
+        </button>
+    </td>
+</tr>

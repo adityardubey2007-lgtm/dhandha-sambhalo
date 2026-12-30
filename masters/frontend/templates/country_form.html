@@ -1,0 +1,53 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Country</title>
+    <link rel="stylesheet" href="{% static 'css/masters.css' %}">
+</head>
+<body>
+
+<header>
+    <h1>Country</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="{% url 'contacts-list' %}">Contacts</a>
+        <a href="{% url 'countries-list' %}">Countries</a>
+        <a href="{% url 'states-list' %}">States</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <h2>{% if country %}Edit Country{% else %}Add Country{% endif %}</h2>
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {% if message.tags == 'error' %}error{% else %}success{% endif %}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+        <form method="POST" action="{% if country %}{% url 'country-edit' country.pk %}{% else %}{% url 'country-create' %}{% endif %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="name">Name</label>
+                <input type="text" id="name" name="name" value="{{ form.name }}" required>
+            </div>
+            <div class="form-group">
+                <label for="short_name">Short Name</label>
+                <input type="text" id="short_name" name="short_name" value="{{ form.short_name }}" placeholder="e.g. IN" required>
+            </div>
+            <div class="form-actions">
+                <a href="{% url 'countries-list' %}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="save-btn">Save</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

@@ -1,0 +1,98 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Line Item</title>
+    <link rel="stylesheet" href="{% static 'css/sale_order_detail.css' %}">
+</head>
+
+<body>
+<header>
+    <h1>Edit Line Item</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/contacts/">Contacts</a>
+        <a href="/products/">Products</a>
+        <a href="{% url 'sale-orders-list' %}">Sale Orders</a>
+        {% if user.is_authenticated %}
+            {% if can_manage_login %}
+                <a href="{% url 'users-list' %}">Users</a>
+            {% endif %}
+            {% if user.is_superuser %}
+                <a href="{% url 'manager-create-page' %}">Create Manager</a>
+            {% endif %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <h2>{{ line.product.name }} - {{ sale_order.sale_number }}</h2>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="POST" action="{% url 'sale-order-line-detail-page' line.pk %}">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label>Product</label>
+                <input type="text" value="{{ line.product.name }}" readonly>
+            </div>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="3">{{ line.description }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" name="quantity" step="0.01" min="0.01" value="{{ line.quantity }}" required>
+            </div>
+            <div class="form-group">
+                <label for="unit">Unit</label>
+                <select id="unit" name="unit" required>
+                    {% for unit in units %}
+                        <option value="{{ unit.id }}" {% if unit.id == line.unit_id %}selected{% endif %}>{{ unit.name }} ({{ unit.short_code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tax">Tax Slab</label>
+                <select id="tax" name="tax" required>
+                    {% for tax in taxes %}
+                        <option value="{{ tax.id }}" {% if tax.id == line.tax_id %}selected{% endif %}>{{ tax.name }} ({{ tax.rate }}%)</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="rate">Rate (₹)</label>
+                <input type="number" id="rate" name="rate" step="0.01" min="0" value="{{ line.rate }}" required>
+            </div>
+            <div class="form-group">
+                <label>Subtotal (excl. tax)</label>
+                <input type="text" value="₹{{ line.price_subtotal }}" readonly>
+            </div>
+            <div class="form-group">
+                <label>Total (incl. tax)</label>
+                <input type="text" value="₹{{ line.price_total }}" readonly>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="save-btn">Save</button>
+                <a href="{% url 'sale-order-detail-page' sale_order.pk %}" class="cancel-btn">Back</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

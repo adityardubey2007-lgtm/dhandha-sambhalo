@@ -1,0 +1,50 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Requests</title>
+    <link rel="stylesheet" href="{% static 'css/purchase.css' %}">
+</head>
+<body>
+
+{% include "purchase_header.html" with title="Purchase Requests" %}
+
+<main>
+    <div class="list-container">
+        <div class="list-top">
+            <h2>All Purchase Requests</h2>
+            <a href="{% url 'purchase-request-create' %}" class="button">Create Purchase Request</a>
+        </div>
+        {% include "purchase_messages.html" %}
+        <table>
+            <thead>
+                <tr>
+                    <th>Request No.</th>
+                    <th>Product </th>
+                    <th>Quantity</th>
+                    <th>Status</th>
+                    <th>Created On</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for pr in purchase_requests %}
+                    <tr>
+                        <td>{{ pr.request_number }}</td>
+                        <td>{{ pr.product.name }}</td>
+                        <td>{{ pr.quantity }}</td>
+                        <td><span class="status-badge status-{{ pr.status }}">{{ pr.get_status_display }}</span></td>
+                        <td>{{ pr.created_on|date:"d-m-Y" }}</td>
+                        <td><a href="{% url 'purchase-request-detail-page' pr.pk %}">View</a></td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="6">No purchase requests available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

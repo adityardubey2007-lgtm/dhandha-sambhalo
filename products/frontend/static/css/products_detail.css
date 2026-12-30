@@ -1,0 +1,536 @@
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: Arial, sans-serif;
+    background-color: #f4f6f8;
+    color: #222;
+}
+
+
+/* =========================================
+   HEADER
+========================================= */
+
+header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+
+    padding: 20px 50px;
+
+    background: linear-gradient(
+        135deg,
+        #ff0000,
+        #0000ff
+    );
+
+    color: white;
+}
+
+header h1 {
+    font-size: 28px;
+}
+
+
+/* =========================================
+   NAVIGATION
+========================================= */
+
+nav {
+    display: flex;
+    align-items: center;
+    gap: 30px;
+}
+
+nav a {
+    color: white;
+    text-decoration: none;
+    font-size: 16px;
+}
+
+nav a:hover {
+    opacity: 0.75;
+}
+
+
+/* =========================================
+   MAIN
+========================================= */
+
+main {
+    padding: 40px 20px;
+}
+
+
+/* =========================================
+   FORM CONTAINER
+========================================= */
+
+.form-container {
+    width: 90%;
+    max-width: 800px;
+
+    margin: auto;
+
+    padding: 35px;
+
+    background-color: white;
+
+    border-radius: 10px;
+
+    box-shadow:
+        0 4px 15px rgba(0, 0, 0, 0.08);
+}
+
+
+/* =========================================
+   HEADINGS
+========================================= */
+
+.form-container h2 {
+    margin-bottom: 30px;
+    font-size: 24px;
+}
+
+.form-container h3 {
+    margin-top: 30px;
+    margin-bottom: 20px;
+
+    padding-bottom: 10px;
+
+    border-bottom: 1px solid #ddd;
+
+    font-size: 18px;
+}
+
+
+/* =========================================
+   MESSAGES
+========================================= */
+
+.messages {
+    list-style: none;
+
+    margin-bottom: 20px;
+}
+
+.messages li {
+    padding: 12px 15px;
+
+    border-radius: 5px;
+
+    margin-bottom: 10px;
+
+    font-size: 14px;
+}
+
+.messages li.error {
+    background-color: #fdecea;
+    color: #b3261e;
+}
+
+.messages li.success {
+    background-color: #e6f4ea;
+    color: #1e7b34;
+}
+
+
+/* =========================================
+   FORM GROUP
+========================================= */
+
+.form-group {
+    margin-bottom: 20px;
+}
+
+.form-group label {
+    display: block;
+
+    margin-bottom: 8px;
+
+    font-weight: 600;
+
+    color: #333;
+}
+
+
+/* =========================================
+   INPUT / SELECT / TEXTAREA
+========================================= */
+
+.form-group input,
+.form-group select,
+.form-group textarea {
+    width: 100%;
+
+    padding: 12px;
+
+    border: 1px solid #ccc;
+
+    border-radius: 5px;
+
+    font-size: 15px;
+
+    font-family: Arial, sans-serif;
+
+    outline: none;
+
+    background-color: white;
+}
+
+
+/* =========================================
+   FOCUS
+========================================= */
+
+.form-group input:focus,
+.form-group select:focus,
+.form-group textarea:focus {
+    border-color: #555;
+
+    box-shadow:
+        0 0 0 2px rgba(0, 0, 0, 0.05);
+}
+
+
+/* =========================================
+   READONLY FIELDS
+========================================= */
+
+.form-group input[readonly] {
+    background-color: #eeeeee;
+
+    color: #666;
+
+    cursor: not-allowed;
+
+    border-color: #d5d5d5;
+}
+
+
+/* =========================================
+   CHECKBOX
+========================================= */
+
+.checkbox-group {
+    display: flex;
+
+    align-items: center;
+
+    gap: 10px;
+
+    margin-top: 20px;
+
+    margin-bottom: 20px;
+}
+
+.checkbox-group input {
+    width: 17px;
+    height: 17px;
+
+    cursor: pointer;
+}
+
+.checkbox-group label {
+    cursor: pointer;
+
+    font-weight: 600;
+}
+
+
+/* =========================================
+   HIDDEN
+========================================= */
+
+.hidden {
+    display: none;
+}
+
+
+/* =========================================
+   FORM ACTIONS
+========================================= */
+
+.form-actions {
+    display: flex;
+
+    justify-content: flex-end;
+
+    gap: 15px;
+
+    margin-top: 35px;
+
+    padding-top: 20px;
+
+    border-top: 1px solid #ddd;
+}
+
+
+/* =========================================
+   BUTTONS
+========================================= */
+
+.save-btn,
+.cancel-btn {
+    padding: 12px 25px;
+
+    border-radius: 5px;
+
+    font-size: 15px;
+
+    text-decoration: none;
+
+    cursor: pointer;
+
+    border: none;
+}
+
+
+/* SAVE */
+
+.save-btn {
+    background: linear-gradient(
+        135deg,
+        #ff0000,
+        #0000ff
+    );
+
+    color: white;
+}
+
+.save-btn:hover {
+    opacity: 0.85;
+}
+
+
+/* BACK */
+
+.cancel-btn {
+    background-color: #ddd;
+
+    color: #222;
+
+    display: inline-flex;
+
+    align-items: center;
+
+    justify-content: center;
+}
+
+.cancel-btn:hover {
+    background-color: #ccc;
+}
+
+
+/* =========================================
+   IMAGE PREVIEW
+========================================= */
+
+.current-image {
+    display: block;
+
+    max-width: 150px;
+    max-height: 150px;
+
+    object-fit: cover;
+
+    border-radius: 8px;
+
+    margin-bottom: 12px;
+
+    border: 1px solid #ddd;
+}
+
+
+/* =========================================
+   VARIANTS
+========================================= */
+
+.variant-list {
+    margin-bottom: 20px;
+}
+
+.variant-row {
+    padding: 12px 0;
+
+    border-bottom: 1px solid #eee;
+}
+
+.variant-row:last-child {
+    border-bottom: none;
+}
+
+.variant-name {
+    font-weight: 600;
+    margin-right: 10px;
+}
+
+.variant-value-chip {
+    display: inline-block;
+
+    padding: 4px 12px;
+
+    margin: 3px 4px 3px 0;
+
+    background-color: #eef0ff;
+    color: #333;
+
+    border-radius: 15px;
+
+    font-size: 13px;
+}
+
+.no-contact {
+    color: #999;
+    font-size: 14px;
+}
+
+.variant-actions {
+    display: flex;
+    align-items: center;
+    gap: 15px;
+
+    margin-bottom: 30px;
+}
+
+.inline-form {
+    display: inline;
+}
+
+
+/* =========================================
+   VARIANT TABLE
+========================================= */
+
+.variant-table {
+    width: 100%;
+    border-collapse: collapse;
+
+    margin-bottom: 20px;
+
+    border-radius: 8px;
+    overflow: hidden;
+
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.variant-table thead {
+    background-color: #222;
+    color: white;
+}
+
+.variant-table th,
+.variant-table td {
+    padding: 12px 15px;
+
+    text-align: left;
+
+    font-size: 14px;
+
+    border-bottom: 1px solid #e5e5e5;
+}
+
+.variant-table tbody tr {
+    position: relative;
+
+    transition: background-color 0.2s ease;
+}
+
+.variant-table tbody tr:hover {
+    background-color: #f5f7ff;
+    cursor: pointer;
+}
+
+.variant-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+.row-link {
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+
+/* =========================================
+   STATUS DOT
+========================================= */
+
+.status-dot {
+    display: inline-block;
+
+    width: 9px;
+    height: 9px;
+
+    border-radius: 50%;
+
+    margin-right: 6px;
+}
+
+.status-active {
+    background-color: #2e9e4e;
+}
+
+.status-inactive {
+    background-color: #b3261e;
+}
+
+
+/* =========================================
+   RESPONSIVE
+========================================= */
+
+@media (max-width: 600px) {
+
+    header {
+        flex-direction: column;
+
+        gap: 15px;
+
+        padding: 20px;
+    }
+
+    nav {
+        gap: 15px;
+        flex-wrap: wrap;
+        justify-content: center;
+    }
+
+    main {
+        padding: 25px 15px;
+    }
+
+    .form-container {
+        width: 100%;
+
+        padding: 25px 20px;
+    }
+
+    .form-actions {
+        flex-direction: column;
+    }
+
+    .save-btn,
+    .cancel-btn {
+        width: 100%;
+
+        text-align: center;
+    }
+}
+
+
+/* =========================================
+   FIELD HINTS
+========================================= */
+
+.field-hint {
+    margin-top: 8px;
+
+    font-size: 13px;
+
+    color: #777;
+}

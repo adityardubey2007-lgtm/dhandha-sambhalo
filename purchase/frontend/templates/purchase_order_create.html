@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Purchase Order</title>
+    <link rel="stylesheet" href="{% static 'css/purchase.css' %}">
+</head>
+<body>
+
+{% include "purchase_header.html" with title="Create Purchase Order" %}
+
+<main>
+    <div class="form-container">
+        <h2>Create New Purchase Order</h2>
+        {% include "purchase_messages.html" %}
+        <form method="POST" action="{% url 'purchase-order-create' %}">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="vendor">Vendor (Organisation)</label>
+                <select id="vendor" name="vendor" required>
+                    <option value="">Select Vendor</option>
+                    {% for org in vendors %}
+                        <option value="{{ org.id }}">{{ org.organisation_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="vendor_reference">Vendor Reference</label>
+                <input type="text" id="vendor_reference" name="vendor_reference" placeholder="Vendor's own quote / order number">
+            </div>
+
+            {% include "purchase_order_bill_address.html" %}
+
+            <div class="form-group">
+                <label for="order_date">Order Date</label>
+                <input type="date" id="order_date" name="order_date">
+            </div>
+            <div class="form-group">
+                <label for="delivery_date">Delivery Date</label>
+                <input type="date" id="delivery_date" name="delivery_date">
+            </div>
+            <div class="form-group">
+                <label for="payment_terms">Payment Terms</label>
+                <input type="text" id="payment_terms" name="payment_terms" placeholder="e.g. Net 30">
+            </div>
+            <div class="form-group">
+                <label for="delivery_terms">Delivery Terms</label>
+                <input type="text" id="delivery_terms" name="delivery_terms" placeholder="e.g. FOB Destination">
+            </div>
+
+            <p class="field-hint">Line items can be added on the next page once this order is created.</p>
+            <div class="form-actions">
+                <a href="{% url 'purchase-orders-list' %}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="create-btn">Create Purchase Order</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

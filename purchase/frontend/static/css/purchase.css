@@ -1,0 +1,206 @@
+/* Shared stylesheet for the purchase request / purchase order pages.
+   The class names match the sale order pages, so you can swap this file for a copy
+   of your sale order CSS if you want the two apps to look identical. */
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Arial, Helvetica, sans-serif;
+    background: #f4f6f9;
+    color: #222;
+}
+
+header {
+    background: #1f2d3d;
+    color: #fff;
+    padding: 14px 30px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+}
+
+header h1 { margin: 0; font-size: 22px; }
+
+nav a {
+    color: #cfd8e3;
+    text-decoration: none;
+    margin-left: 18px;
+}
+
+nav a:hover { color: #fff; }
+
+main { padding: 30px; }
+
+.form-container,
+.list-container {
+    background: #fff;
+    border-radius: 8px;
+    padding: 25px 30px;
+    box-shadow: 0 1px 4px rgba(0, 0, 0, 0.08);
+    margin: 0 auto;
+}
+
+.form-container { max-width: 620px; }
+.form-container.wide { max-width: 1100px; }
+.list-container { max-width: 1100px; }
+
+h2 { margin-top: 0; }
+h3 { margin: 26px 0 12px; }
+
+.list-top,
+.title-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 15px;
+}
+
+.list-top h2,
+.title-row h2 { margin: 0; }
+
+.button,
+.save-btn,
+.create-btn {
+    background: #2563eb;
+    color: #fff;
+    border: 0;
+    border-radius: 5px;
+    padding: 9px 16px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-block;
+}
+
+.button:hover,
+.save-btn:hover,
+.create-btn:hover { background: #1d4ed8; }
+
+.cancel-btn {
+    background: #eef1f5;
+    color: #333;
+    border: 0;
+    border-radius: 5px;
+    padding: 9px 16px;
+    text-decoration: none;
+    cursor: pointer;
+    font-size: 14px;
+    display: inline-block;
+}
+
+.cancel-btn:hover { background: #e1e6ec; }
+
+.form-group { margin-bottom: 18px; }
+
+.form-group label {
+    display: block;
+    font-weight: bold;
+    margin-bottom: 6px;
+    font-size: 14px;
+}
+
+input[type="text"],
+input[type="number"],
+input[type="date"],
+select,
+textarea {
+    width: 100%;
+    padding: 10px;
+    border: 1px solid #cbd2d9;
+    border-radius: 5px;
+    font-size: 14px;
+    font-family: inherit;
+}
+
+.form-actions {
+    display: flex;
+    justify-content: flex-end;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+.field-hint { color: #5b6672; font-size: 13px; }
+
+.status-actions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 15px;
+}
+
+.inline-form { display: inline; margin: 0; }
+
+table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 14px;
+}
+
+th, td {
+    text-align: left;
+    padding: 10px 12px;
+    border-bottom: 1px solid #e5e9ee;
+    vertical-align: middle;
+}
+
+th { background: #f0f3f7; white-space: nowrap; }
+
+.table-wrap { overflow-x: auto; }
+.line-table { min-width: 860px; }
+
+td.row-actions { white-space: nowrap; }
+td.row-actions .cancel-btn,
+td.row-actions .save-btn { padding: 6px 12px; }
+
+tr.confirmed-row td { background: #eaf6ee; }
+
+.variant-actions { margin-top: 14px; }
+.no-lines { color: #5b6672; }
+
+.status-badge {
+    display: inline-block;
+    padding: 4px 10px;
+    border-radius: 12px;
+    font-size: 12px;
+    font-weight: bold;
+}
+
+.status-draft { background: #fff4d6; color: #8a6100; }
+.status-confirm { background: #e1f5e7; color: #1e7b34; }
+.status-cancel { background: #fdecea; color: #b3261e; }
+
+.readonly-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+    gap: 14px;
+    margin-bottom: 14px;
+}
+
+.readonly-grid .label,
+.totals-box .label {
+    display: block;
+    font-size: 12px;
+    font-weight: bold;
+    color: #5b6672;
+    margin-bottom: 3px;
+}
+
+.totals-box {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 30px;
+    background: #f0f3f7;
+    border-radius: 6px;
+    padding: 14px 18px;
+}
+
+.totals-box .grand-total { font-weight: bold; }
+
+.messages { list-style: none; padding: 0; margin: 0 0 20px; }
+.messages li { padding: 12px 15px; border-radius: 5px; margin-bottom: 8px; }
+.messages li.success { background: #e6f4ea; color: #1e7b34; }
+.messages li.error { background: #fdecea; color: #b3261e; }

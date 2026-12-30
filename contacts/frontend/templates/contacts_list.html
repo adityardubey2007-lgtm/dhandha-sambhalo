@@ -1,0 +1,258 @@
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta
+    name="viewport"
+    content="width=device-width, initial-scale=1.0"
+>
+
+<title>Contacts List</title>
+
+<link
+    rel="stylesheet"
+    href="{% static 'css/contacts_list.css' %}"
+>
+
+</head>
+
+<body>
+
+<header>
+
+<h1>Contacts List</h1>
+
+<nav>
+
+    <a href="/">
+        Home
+    </a>
+
+    <a href="{% url 'contacts-list' %}">
+        Contacts
+    </a>
+
+
+    {% if user.is_authenticated %}
+
+        {% if can_manage_login %}
+
+            <a href="{% url 'users-list' %}">
+                Users
+            </a>
+
+        {% endif %}
+
+
+        {% if user.is_superuser %}
+
+            <a href="{% url 'manager-create-page' %}">
+                Create Manager
+            </a>
+
+        {% endif %}
+
+
+        <a href="{% url 'logout' %}">
+            Logout ({{ user.username }})
+        </a>
+
+    {% else %}
+
+        <a href="{% url 'login' %}">
+            Login
+        </a>
+
+    {% endif %}
+
+</nav>
+
+</header>
+
+<main>
+{% if user.is_authenticated %}
+
+    <a
+        href="{% url 'contacts_create' %}"
+        class="button"
+    >
+        Create Contact
+    </a>
+
+{% endif %}
+
+
+<div class="contacts-container">
+
+    <h2>All Contacts</h2>
+
+
+    {% if messages %}
+
+        {% for message in messages %}
+
+            <p class="message {% if message.tags == 'error' %}error{% else %}success{% endif %}">
+                {{ message }}
+            </p>
+
+        {% endfor %}
+
+    {% endif %}
+
+
+    <table>
+
+        <thead>
+
+            <tr>
+
+                <th>ID</th>
+
+                <th>Contact Type</th>
+
+                <th>Name</th>
+
+                <th>Email</th>
+
+                <th>Phone</th>
+
+                <th>Address</th>
+
+                <th>Pincode</th>
+
+                <th>City</th>
+
+                <th>State</th>
+
+                <th>Country</th>
+
+                <th>Created On</th>
+
+                {% if can_manage_login %}
+                    <th>Is User</th>
+                {% endif %}
+
+                <th>Actions</th>
+
+            </tr>
+
+        </thead>
+
+
+        <tbody>
+
+            {% for contact in contacts %}
+
+                <tr>
+
+                    <td>
+                        {{ contact.id }}
+                    </td>
+
+
+                    <td>
+                        {{ contact.get_contact_type_display }}
+                    </td>
+
+
+                    <td>
+                        {{ contact.display_name }}
+                    </td>
+
+
+                    <td>
+                        {{ contact.email }}
+                    </td>
+
+
+                    <td>
+                        {{ contact.phone }}
+                    </td>
+
+
+                    <td>
+                        {{ contact.address }}
+                    </td>
+
+
+                    <td>
+                        {{ contact.pincode }}
+                    </td>
+
+
+                    <td>
+                        {{ contact.city }}
+                    </td>
+
+                    <td>
+                        {{ contact.state.name|default:"-" }}
+                    </td>
+
+                    <td>
+                        {{ contact.country.name|default:"-" }}
+                    </td>
+
+                    <td>
+                        {{ contact.created_on|date:"d-m-Y H:i" }}
+                    </td>
+
+
+                    {% if can_manage_login %}
+
+                        <td>
+
+                            {% if contact.is_user %}
+                                Yes
+                            {% else %}
+                                No
+                            {% endif %}
+
+                        </td>
+
+                    {% endif %}
+
+
+                    <td>
+
+                        <a
+                            href="{% url 'contacts-detail-page' contact.pk %}"
+                        >
+                            View
+                        </a>
+
+                    </td>
+
+                </tr>
+
+
+            {% empty %}
+
+                <tr>
+
+                    <td
+                        colspan="{% if can_manage_login %}10{% else %}9{% endif %}"
+                    >
+                        No contacts available.
+                    </td>
+
+                </tr>
+
+            {% endfor %}
+
+        </tbody>
+
+    </table>
+
+</div>
+
+</main>
+
+</body>
+
+</html>

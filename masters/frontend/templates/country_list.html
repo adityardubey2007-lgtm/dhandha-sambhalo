@@ -1,0 +1,76 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Countries</title>
+    <link rel="stylesheet" href="{% static 'css/masters.css' %}">
+</head>
+<body>
+
+<header>
+    <h1>Countries</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="{% url 'contacts-list' %}">Contacts</a>
+        <a href="{% url 'countries-list' %}">Countries</a>
+        <a href="{% url 'states-list' %}">States</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="list-container">
+        <div class="list-top">
+            <h2>All Countries</h2>
+            {% if can_manage %}
+                <a href="{% url 'country-create' %}" class="button">Add Country</a>
+            {% endif %}
+        </div>
+        {% if messages %}
+            {% for message in messages %}
+                <p class="message {% if message.tags == 'error' %}error{% else %}success{% endif %}">{{ message }}</p>
+            {% endfor %}
+        {% endif %}
+        <table>
+            <thead>
+                <tr>
+                    <th>ID</th>
+                    <th>Name</th>
+                    <th>Short Name</th>
+                    <th>States</th>
+                    {% if can_manage %}<th>Actions</th>{% endif %}
+                </tr>
+            </thead>
+            <tbody>
+                {% for country in countries %}
+                    <tr>
+                        <td>{{ country.id }}</td>
+                        <td>{{ country.name }}</td>
+                        <td>{{ country.short_name }}</td>
+                        <td><a href="{% url 'states-list' %}?country={{ country.pk }}">{{ country.state_count }}</a></td>
+                        {% if can_manage %}
+                            <td class="actions">
+                                <a href="{% url 'country-edit' country.pk %}">Edit</a>
+                                <form method="POST" action="{% url 'country-delete' country.pk %}"
+                                      onsubmit="return confirm('Delete {{ country.name|escapejs }} and all its states?');">
+                                    {% csrf_token %}
+                                    <button type="submit" class="link-danger">Delete</button>
+                                </form>
+                            </td>
+                        {% endif %}
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="{% if can_manage %}5{% else %}4{% endif %}">No countries available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</main>
+</body>
+</html>

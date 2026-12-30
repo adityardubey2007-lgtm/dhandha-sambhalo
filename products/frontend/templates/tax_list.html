@@ -1,0 +1,76 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tax Slabs</title>
+    <link rel="stylesheet" href="{% static 'css/products_list.css' %}">
+</head>
+
+<body>
+    <header>
+        <h1>Tax Slabs</h1>
+        <nav>
+            <a href="/">Home</a>
+            <a href="/contacts/">Contacts</a>
+            <a href="{% url 'products-list' %}">Products</a>
+            <a href="{% url 'category-list' %}">Categories</a>
+            <a href="{% url 'unit-list' %}">Units</a>
+            <a href="{% url 'tax-list' %}">Tax</a>
+            {% if user.is_authenticated %}
+                {% if can_manage_login %}
+                    <a href="{% url 'users-list' %}">Users</a>
+                {% endif %}
+                {% if user.is_superuser %}
+                    <a href="{% url 'manager-create-page' %}">Create Manager</a>
+                {% endif %}
+                <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+            {% else %}
+                <a href="{% url 'login' %}">Login</a>
+            {% endif %}
+        </nav>
+    </header>
+
+    <a href="{% url 'tax_create' %}" class="button">Create</a>
+
+    {% if messages %}
+        <ul class="messages">
+            {% for message in messages %}
+                <li class="{{ message.tags }}">{{ message }}</li>
+            {% endfor %}
+        </ul>
+    {% endif %}
+
+    <div class="contacts-container">
+        <table>
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Name</th>
+                <th>Rate</th>
+                <th>Products Using It</th>
+            </tr>
+            </thead>
+            <tbody>
+            {% for tax in taxes %}
+            <tr>
+                <td class="row-link-cell">
+                    <a href="{% url 'tax-detail-page' tax.pk %}" class="row-link" aria-label="View {{ tax.name }}"></a>
+                    {{ tax.id }}
+                </td>
+                <td>{{ tax.name }}</td>
+                <td>{{ tax.rate }}%</td>
+                <td>{{ tax.products.count }}</td>
+            </tr>
+            {% empty %}
+            <tr>
+                <td colspan="4">No tax slabs available.</td>
+            </tr>
+            {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</body>
+</html>

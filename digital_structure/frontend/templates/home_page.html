@@ -1,0 +1,200 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Digital Structure</title>
+    <link rel="stylesheet" href="{% static 'css/home_page.css' %}">
+    <script src="{% static 'js/home_page.js' %}" defer></script>
+</head>
+<body>
+    <div class="app-shell">
+        <header class="topbar">
+            <div class="brand-area">
+                <button class="mobile-menu-btn" id="mobileMenuBtn" type="button" aria-label="Toggle menu">☰</button>
+                <a class="brand" href="/">Digital <span>Structure</span></a>
+            </div>
+
+            <nav class="top-nav" aria-label="Main navigation">
+                <a href="/">Home</a>
+                <a href="/contacts/">Contacts</a>
+                <a href="/products/">Products</a>
+                <a href="/sale/">Sales</a>
+                <a href="/purchase/requests/">Purchases</a>
+                <a href="/inventory/stock/">Inventory</a>
+            </nav>
+
+            <div class="topbar-right">
+                {% if user.is_authenticated %}
+                    <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+                {% else %}
+                    <a class="top-login" href="/contacts/login/">Login</a>
+                {% endif %}
+                <span class="company-name">My Company</span>
+                <span class="user-avatar" title="User">DS</span>
+            </div>
+        </header>
+
+        <div class="workspace">
+            <aside class="sidebar" id="sidebar">
+                <div class="sidebar-brand">
+                    <span class="brand-mark">DS</span>
+                    <span>Digital Structure</span>
+                </div>
+
+                <a class="sidebar-home active" href="/">
+                    <span class="menu-icon">⌂</span> Home
+                </a>
+
+                <section class="menu-section">
+                    <button class="section-toggle" type="button" aria-expanded="true">
+                        <span>Contacts &amp; Users</span><span class="chevron">▾</span>
+                    </button>
+                    <div class="section-links">
+                        <a href="/contacts/">Contacts</a>
+                        {% if not user.is_authenticated %}
+                            <a href="/contacts/login/">Login</a>
+                        {% endif %}
+                    </div>
+                </section>
+
+                <section class="menu-section">
+                    <button class="section-toggle" type="button" aria-expanded="true">
+                        <span>Products &amp; Services</span><span class="chevron">▾</span>
+                    </button>
+                    <div class="section-links">
+                        <a href="/products/">Product List</a>
+                        <a href="/products/categories/">Categories</a>
+                        <a href="/products/units/">Units</a>
+                        <a href="/products/tax/">Taxes</a>
+                    </div>
+                </section>
+
+                <section class="menu-section">
+                    <button class="section-toggle" type="button" aria-expanded="true">
+                        <span>Sales</span><span class="chevron">▾</span>
+                    </button>
+                    <div class="section-links">
+                        <a href="/sale/">Sale Orders</a>
+                    </div>
+                </section>
+
+                <section class="menu-section">
+                    <button class="section-toggle" type="button" aria-expanded="true">
+                        <span>Purchases</span><span class="chevron">▾</span>
+                    </button>
+                    <div class="section-links">
+                        <a href="/purchase/requests/">Purchase Requests</a>
+                        <a href="/purchase/orders/">Purchase Orders</a>
+                    </div>
+                </section>
+
+                <section class="menu-section">
+                    <button class="section-toggle" type="button" aria-expanded="true">
+                        <span>Inventory</span><span class="chevron">▾</span>
+                    </button>
+                    <div class="section-links">
+                        <a href="/inventory/warehouses/">Warehouses</a>
+                        <a href="/inventory/locations/">Locations</a>
+                        <a href="/inventory/stock/">Stocks</a>
+                        <a href="/inventory/moves/">Stock Moves</a>
+                    </div>
+                </section>
+
+                <section class="menu-section">
+                    <button class="section-toggle" type="button" aria-expanded="true">
+                        <span>Masters</span><span class="chevron">▾</span>
+                    </button>
+                    <div class="section-links">
+                        <a href="/masters/countries/">Countries</a>
+                        <a href="/masters/states/">States</a>
+                    </div>
+                </section>
+            </aside>
+
+            <main class="main-content">
+                <div class="page-toolbar">
+                    <div class="page-title">
+                        <span class="page-title-icon">⌂</span>
+                        <div>
+                            <p class="eyebrow">WORKSPACE</p>
+                            <h1>Home</h1>
+                        </div>
+                    </div>
+                    <div class="toolbar-actions">
+                        <label class="search-box">
+                            <span>⌕</span>
+                            <input id="menuSearch" type="search" placeholder="Search menu..." aria-label="Search menu">
+                        </label>
+                        <a class="primary-button" href="/contacts/">Open Contacts <span>↗</span></a>
+                    </div>
+                </div>
+
+                <section class="welcome-panel">
+                    <div class="welcome-copy">
+                        <p class="eyebrow">YOUR BUSINESS, ORGANIZED</p>
+                        <h2>Welcome to Digital Structure</h2>
+                        <p>Manage contacts, products, sales, purchases and inventory from one centralized workspace.</p>
+                        <a class="welcome-button" href="/contacts/">Get started <span>→</span></a>
+                    </div>
+                    <div class="welcome-art" aria-hidden="true">
+                        <div class="art-circle circle-one"></div>
+                        <div class="art-circle circle-two"></div>
+                        <div class="art-window">
+                            <div class="art-window-top"><i></i><i></i><i></i></div>
+                            <div class="art-line long"></div>
+                            <div class="art-line medium"></div>
+                            <div class="art-bars"><b></b><b></b><b></b><b></b></div>
+                        </div>
+                    </div>
+                </section>
+
+                <div class="section-heading">
+                    <div>
+                        <p class="eyebrow">QUICK ACCESS</p>
+                        <h2>Business applications</h2>
+                    </div>
+                    <span class="section-note">Choose a module to continue</span>
+                </div>
+
+                <section class="module-grid" id="moduleGrid">
+                    <a class="module-card" href="/contacts/" data-search="contacts users partners">
+                        <span class="module-icon icon-purple">♧</span>
+                        <span class="module-info"><strong>Contacts</strong><small>People and organizations</small></span>
+                        <span class="card-arrow">↗</span>
+                    </a>
+                    <a class="module-card" href="/products/" data-search="products services product list">
+                        <span class="module-icon icon-blue">▦</span>
+                        <span class="module-info"><strong>Products</strong><small>Products and services</small></span>
+                        <span class="card-arrow">↗</span>
+                    </a>
+                    <a class="module-card" href="/sale/" data-search="sales sale orders">
+                        <span class="module-icon icon-orange">↗</span>
+                        <span class="module-info"><strong>Sales</strong><small>Manage sale orders</small></span>
+                        <span class="card-arrow">↗</span>
+                    </a>
+                    <a class="module-card" href="/purchase/requests/" data-search="purchase requests orders">
+                        <span class="module-icon icon-green">⇩</span>
+                        <span class="module-info"><strong>Purchases</strong><small>Requests and purchase orders</small></span>
+                        <span class="card-arrow">↗</span>
+                    </a>
+                    <a class="module-card" href="/inventory/stock/" data-search="inventory stock warehouse moves locations">
+                        <span class="module-icon icon-cyan">▤</span>
+                        <span class="module-info"><strong>Inventory</strong><small>Stock, locations and movements</small></span>
+                        <span class="card-arrow">↗</span>
+                    </a>
+                    <a class="module-card" href="/masters/countries/" data-search="masters countries states">
+                        <span class="module-icon icon-pink">⚙</span>
+                        <span class="module-info"><strong>Masters</strong><small>Countries and states</small></span>
+                        <span class="card-arrow">↗</span>
+                    </a>
+                </section>
+
+                <div class="empty-search" id="emptySearch" hidden>No matching modules found.</div>
+                <footer class="page-footer">© 2026 Digital Structure <span>Business management workspace</span></footer>
+            </main>
+        </div>
+    </div>
+</body>
+</html>

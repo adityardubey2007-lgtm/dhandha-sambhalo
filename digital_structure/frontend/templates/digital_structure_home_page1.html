@@ -1,0 +1,66 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Digital Structure</title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'css/home_page.css' %}"
+    >
+</head>
+
+<body>
+
+    <header>
+        <h1>Digital Structure</h1>
+
+        <nav>
+            <a href="/">Home</a>
+            <a href="/contacts/">Contacts</a>
+            <a href="/contacts/login/">Login</a>
+            <a href="/products/">Products</a>
+            <a href="/products/categories/">Categories</a>
+            <a href="/products/units/">Units</a>
+            <a href="/products/tax/">Taxes</a>
+            <a href="/sale/">Sale</a>
+            <a href="/masters/countries/">Countries</a>
+            <a href="/masters/states/">States</a>
+            <a href="/purchase/requests/">Purchase Request</a>
+            <a href="/purchase/orders/">Purchase Order</a>
+            <a href="/inventory/warehouses/">Warehouses</a>
+            <a href="/inventory/locations/">Locations</a>
+            <a href="/inventory/stock/">Stocks</a>
+            <a href="/inventory/moves/">Moves</a>
+        </nav>
+    </header>
+
+
+    <main>
+
+        <section class="home">
+            <h1>Welcome to Digital Structure</h1>
+
+            <p>
+                A centralized platform to manage your digital data,
+                contacts, users and business operations.
+            </p>
+
+            <a href="/contacts/" class="button">
+                Manage Contacts
+            </a>
+        </section>
+
+    </main>
+
+
+    <footer>
+        <p>© 2026 Digital Structure</p>
+    </footer>
+
+</body>
+</html>

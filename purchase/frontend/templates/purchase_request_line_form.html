@@ -1,0 +1,63 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vendor Quote</title>
+    <link rel="stylesheet" href="{% static 'css/purchase.css' %}">
+</head>
+<body>
+
+{% include "purchase_header.html" with title="Vendor Quote" %}
+
+<main>
+    <div class="form-container">
+        <h2>{% if line %}Edit Vendor Quote{% else %}Add Vendor Quote{% endif %}</h2>
+        <p class="field-hint">For {{ purchase_request.request_number }}: {{ purchase_request.product.name }} &times; {{ purchase_request.quantity }}. The total price is worked out from this quantity.</p>
+        {% include "purchase_messages.html" %}
+        <form method="POST" action="{% if line %}{% url 'purchase-request-line-detail-page' line.pk %}{% else %}{% url 'purchase-request-line-add' purchase_request.pk %}{% endif %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="vendor">Vendor (Organisation)</label>
+                <select id="vendor" name="vendor" required>
+                    <option value="">Select Vendor</option>
+                    {% for org in vendors %}
+                        <option value="{{ org.id }}" {% if line and org.id == line.vendor_id %}selected{% endif %}>{{ org.organisation_name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="delivery_date">Delivery Date</label>
+                <input type="date" id="delivery_date" name="delivery_date" value="{{ line.delivery_date|date:'Y-m-d' }}">
+            </div>
+            <div class="form-group">
+                <label for="delivery_terms">Delivery Terms</label>
+                <input type="text" id="delivery_terms" name="delivery_terms" value="{{ line.delivery_terms }}">
+            </div>
+            <div class="form-group">
+                <label for="payment_terms">Payment Terms</label>
+                <input type="text" id="payment_terms" name="payment_terms" value="{{ line.payment_terms }}">
+            </div>
+            <div class="form-group">
+                <label for="rate">Rate</label>
+                <input type="number" id="rate" name="rate" min="0" step="0.01" value="{{ line.rate|default:'' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="tax">Tax</label>
+                <select id="tax" name="tax" required>
+                    <option value="">Select Tax</option>
+                    {% for tax in taxes %}
+                        <option value="{{ tax.id }}" {% if line and tax.id == line.tax_id %}selected{% endif %}>{{ tax.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-actions">
+                <a href="{% url 'purchase-request-detail-page' purchase_request.pk %}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="save-btn">Save</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

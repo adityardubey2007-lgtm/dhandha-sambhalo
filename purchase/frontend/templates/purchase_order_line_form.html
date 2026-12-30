@@ -1,0 +1,78 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Purchase Order Line</title>
+    <link rel="stylesheet" href="{% static 'css/purchase.css' %}">
+</head>
+<body>
+
+{% include "purchase_header.html" with title="Purchase Order Line" %}
+
+<main>
+    <div class="form-container">
+        <h2>{% if line %}Edit Line Item{% else %}Add Line Item{% endif %}</h2>
+        <p class="field-hint">Order {{ purchase_order.purchase_number }}</p>
+        {% include "purchase_messages.html" %}
+        <form method="POST" action="{% if line %}{% url 'purchase-order-line-detail-page' line.pk %}{% else %}{% url 'purchase-order-line-add' purchase_order.pk %}{% endif %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="product">Product</label>
+                <select id="product" name="product" required>
+                    <option value="">Select Product</option>
+                    {% for product in products %}
+                        <option value="{{ product.id }}" data-unit="{{ product.unit_id }}" data-tax="{{ product.tax_id }}" {% if line and product.id == line.product_id %}selected{% endif %}>{{ product.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="3">{{ line.description }}</textarea>
+            </div>
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" name="quantity" min="0.01" step="0.01" value="{{ line.quantity|default:'1' }}" required>
+            </div>
+            <div class="form-group">
+                <label for="unit">Unit</label>
+                <select id="unit" name="unit" required>
+                    <option value="">Select Unit</option>
+                    {% for unit in units %}
+                        <option value="{{ unit.id }}" {% if line and unit.id == line.unit_id %}selected{% endif %}>{{ unit.short_code }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tax">Tax</label>
+                <select id="tax" name="tax" required>
+                    <option value="">Select Tax</option>
+                    {% for tax in taxes %}
+                        <option value="{{ tax.id }}" {% if line and tax.id == line.tax_id %}selected{% endif %}>{{ tax.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="rate">Rate</label>
+                <input type="number" id="rate" name="rate" min="0" step="0.01" value="{{ line.rate|default:'' }}" required>
+            </div>
+            <div class="form-actions">
+                <a href="{% url 'purchase-order-detail-page' purchase_order.pk %}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="save-btn">Save</button>
+            </div>
+        </form>
+    </div>
+{% if not line %}
+<script>
+    // New line: pre-fill the unit and tax from the chosen product's defaults
+    document.getElementById("product").addEventListener("change", function () {
+        const opt = this.options[this.selectedIndex];
+        if (opt.dataset.unit) document.getElementById("unit").value = opt.dataset.unit;
+        if (opt.dataset.tax) document.getElementById("tax").value = opt.dataset.tax;
+    });
+</script>
+{% endif %}
+</main>
+</body>
+</html>

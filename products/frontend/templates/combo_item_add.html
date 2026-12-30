@@ -1,0 +1,75 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Combo Item</title>
+    <link rel="stylesheet" href="{% static 'css/products_create.css' %}">
+</head>
+
+<body>
+
+<header>
+    <h1>Add Item to Combo</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/contacts/">Contacts</a>
+        <a href="{% url 'products-list' %}">Products</a>
+        {% if user.is_authenticated %}
+            {% if can_manage_login %}
+                <a href="{% url 'users-list' %}">Users</a>
+            {% endif %}
+            {% if user.is_superuser %}
+                <a href="{% url 'manager-create-page' %}">Create Manager</a>
+            {% endif %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <h2>Add Item to "{{ combo_product.name }}"</h2>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="POST" action="{% url 'combo-item-add' combo_product.pk %}">
+            {% csrf_token %}
+
+            <div class="form-group">
+                <label for="item_product">Product</label>
+                <select id="item_product" name="item_product" required>
+                    <option value="">Select Product</option>
+                    {% for p in available_products %}
+                        <option value="{{ p.id }}">{{ p.name }} ({{ p.get_product_type_display }}) - ₹{{ p.price }}</option>
+                    {% endfor %}
+                </select>
+                <p class="field-hint">Combo products aren't listed here - a combo can't include another combo.</p>
+            </div>
+
+            <div class="form-group">
+                <label for="quantity">Quantity</label>
+                <input type="number" id="quantity" name="quantity" min="1" value="1" required>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'products-detail-page' combo_product.pk %}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="create-btn">Add to Combo</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+</body>
+</html>

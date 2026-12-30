@@ -1,0 +1,153 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Create Product</title>
+    <link rel="stylesheet" href="{% static 'css/products_create.css' %}">
+</head>
+
+<body>
+
+<header>
+    <h1>Create Product</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/contacts/">Contacts</a>
+        <a href="{% url 'products-list' %}">Products</a>
+        {% if user.is_authenticated %}
+            {% if can_manage_login %}
+                <a href="{% url 'users-list' %}">Users</a>
+            {% endif %}
+            {% if user.is_superuser %}
+                <a href="{% url 'manager-create-page' %}">Create Manager</a>
+            {% endif %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <h2>Create New Product</h2>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <form method="POST" action="{% url 'products_create' %}" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <h3>Basic Information</h3>
+            <div class="form-group">
+                <label for="name">Product Name</label>
+                <input type="text" id="name" name="name" required>
+            </div>
+            <div class="form-group">
+                <label for="sku">SKU</label>
+                <input type="text" id="sku" name="sku" placeholder="Optional - leave blank to skip">
+            </div>
+            <div class="form-group">
+                <label for="hsn_code">HSN Code</label>
+                <input type="text" id="hsn_code" name="hsn_code">
+            </div>
+            <div class="form-group">
+                <label for="product_type">Product Type</label>
+                <select id="product_type" name="product_type" required>
+                    {% for value, label in product_types %}
+                        <option value="{{ value }}" {% if value == "goods" %}selected{% endif %}>{{ label }}</option>
+                    {% endfor %}
+                </select>
+                <p class="field-hint">Variants (for Goods) and Combo items (for Combo) can be added after creating the product.</p>
+            </div>
+            <div class="form-group">
+                <label for="category">Category</label>
+                <select id="category" name="category" required>
+                    <option value="">Select Category</option>
+                    {% for category in categories %}
+                        <option value="{{ category.id }}">{{ category.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="image">Product Image</label>
+                <input type="file" id="image" name="image" accept="image/*">
+            </div>
+
+            <h3>Pricing & Stock</h3>
+            <div class="form-group">
+                <label for="unit">Unit</label>
+                <select id="unit" name="unit" required>
+                    <option value="">Select Unit</option>
+                    {% for unit in units %}
+                        <option value="{{ unit.id }}">{{ unit.name }} ({{ unit.short_code }})</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="tax">Tax Slab</label>
+                <select id="tax" name="tax" required>
+                    <option value="">Select Tax</option>
+                    {% for tax in taxes %}
+                        <option value="{{ tax.id }}">{{ tax.name }} ({{ tax.rate }}%)</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="price">Price (₹)</label>
+                <input type="number" id="price" name="price" step="0.01" min="0" required>
+            </div>
+            <div class="form-group" id="stock-quantity-group">
+                <label for="stock_quantity">Stock Quantity</label>
+                <input type="number" id="stock_quantity" name="stock_quantity" min="0" value="0">
+                <p class="field-hint" id="service-stock-hint" style="display:none;">Services don't carry stock - this will be saved as 0.</p>
+            </div>
+
+            <h3>Description</h3>
+            <div class="form-group">
+                <label for="description">Description</label>
+                <textarea id="description" name="description" rows="4"></textarea>
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="is_active" name="is_active" checked>
+                <label for="is_active">Active</label>
+            </div>
+
+            <div class="form-actions">
+                <a href="{% url 'products-list' %}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="create-btn">Create Product</button>
+            </div>
+        </form>
+    </div>
+</main>
+
+<script>
+    const productType = document.getElementById("product_type");
+    const stockGroup = document.getElementById("stock-quantity-group");
+    const stockInput = document.getElementById("stock_quantity");
+    const serviceHint = document.getElementById("service-stock-hint");
+
+    productType.addEventListener("change", function () {
+        if (this.value === "service") {
+            stockInput.value = 0;
+            stockInput.setAttribute("readonly", "readonly");
+            serviceHint.style.display = "block";
+        } else {
+            stockInput.removeAttribute("readonly");
+            serviceHint.style.display = "none";
+        }
+    });
+</script>
+
+</body>
+</html>

@@ -1,0 +1,71 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warehouse</title>
+    <link rel="stylesheet" href="{% static 'css/inventory.css' %}">
+</head>
+<body>
+
+{% include "inventory_header.html" with title="Warehouse" %}
+
+<main>
+    <div class="form-container">
+        <h2>{% if warehouse %}Edit Warehouse{% else %}Add Warehouse{% endif %}</h2>
+        {% include "inventory_messages.html" %}
+        {% if not warehouse %}
+            <p class="field-hint">A main location <strong>Stock</strong> (short code <strong>ST</strong>) is created automatically, shown as <em>&lt;warehouse short code&gt; / ST</em>.</p>
+        {% else %}
+            <p class="field-hint">Main location: <strong>{{ warehouse.main_location.display_name }}</strong></p>
+        {% endif %}
+        <form method="POST" action="{% if warehouse %}{% url 'warehouse-detail-page' warehouse.pk %}{% else %}{% url 'warehouse-create' %}{% endif %}">
+            {% csrf_token %}
+            <div class="form-group">
+                <label for="name">Warehouse Name</label>
+                <input type="text" id="name" name="name" value="{{ form.name }}" maxlength="150" required>
+            </div>
+            <div class="form-group">
+                <label for="short_code">Short Code</label>
+                <input type="text" id="short_code" name="short_code" value="{{ form.short_code }}" maxlength="20" placeholder="e.g. WH" required>
+            </div>
+            <div class="form-group">
+                <label for="location">Location</label>
+                <input type="text" id="location" name="location" value="{{ form.location }}" maxlength="255" placeholder="Street / area">
+            </div>
+            <div class="form-group">
+                <label for="city">City</label>
+                <input type="text" id="city" name="city" value="{{ form.city }}" maxlength="100" required>
+            </div>
+            <div class="form-group">
+                <label for="zip_code">ZIP</label>
+                <input type="text" id="zip_code" name="zip_code" value="{{ form.zip_code }}" maxlength="10" required>
+            </div>
+            <div class="form-group">
+                <label for="state">State</label>
+                <select id="state" name="state" required>
+                    <option value="">Select State</option>
+                    {% for s in states %}
+                        <option value="{{ s.pk }}" {% if form.state == s.pk|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-group">
+                <label for="country">Country</label>
+                <select id="country" name="country" required>
+                    <option value="">Select Country</option>
+                    {% for co in countries %}
+                        <option value="{{ co.pk }}" {% if form.country == co.pk|stringformat:"s" %}selected{% endif %}>{{ co.name }}</option>
+                    {% endfor %}
+                </select>
+            </div>
+            <div class="form-actions">
+                <a href="{% url 'warehouses-list' %}" class="cancel-btn">Cancel</a>
+                <button type="submit" class="save-btn">Save</button>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>

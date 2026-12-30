@@ -1,0 +1,66 @@
+{% load static %}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Warehouses</title>
+    <link rel="stylesheet" href="{% static 'css/inventory.css' %}">
+</head>
+<body>
+
+{% include "inventory_header.html" with title="Warehouses" %}
+
+<main>
+    <div class="list-container">
+        <div class="list-top">
+            <h2>All Warehouses</h2>
+            {% if can_manage %}
+                <a href="{% url 'warehouse-create' %}" class="button">Add Warehouse</a>
+            {% endif %}
+        </div>
+        {% include "inventory_messages.html" %}
+        <div class="table-wrap">
+        <table>
+            <thead>
+                <tr>
+                    <th>Name</th>
+                    <th>Short Code</th>
+                    <th>Location</th>
+                    <th>City</th>
+                    <th>ZIP</th>
+                    <th>State</th>
+                    <th>Country</th>
+                    <th>Locations</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for wh in warehouses %}
+                    <tr>
+                        <td>{{ wh.name }}</td>
+                        <td>{{ wh.short_code }}</td>
+                        <td>{{ wh.location|default:"—" }}</td>
+                        <td>{{ wh.city }}</td>
+                        <td>{{ wh.zip_code }}</td>
+                        <td>{{ wh.state.name }}</td>
+                        <td>{{ wh.country.name }}</td>
+                        <td><a href="{% url 'locations-list' %}?warehouse={{ wh.pk }}">{{ wh.location_count }}</a></td>
+                        <td>
+                            {% if can_manage %}
+                                <a href="{% url 'warehouse-detail-page' wh.pk %}">Edit</a>
+                            {% else %}
+                                <a href="{% url 'warehouse-detail-page' wh.pk %}">View</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                {% empty %}
+                    <tr><td colspan="9">No warehouses available.</td></tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        </div>
+    </div>
+</main>
+</body>
+</html>

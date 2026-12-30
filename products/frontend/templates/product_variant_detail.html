@@ -1,0 +1,89 @@
+{% load static %}
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Variant Details</title>
+    <link rel="stylesheet" href="{% static 'css/products_detail.css' %}">
+</head>
+
+<body>
+<header>
+    <h1>Product Variant Details</h1>
+    <nav>
+        <a href="/">Home</a>
+        <a href="/contacts/">Contacts</a>
+        <a href="{% url 'products-list' %}">Products</a>
+        {% if user.is_authenticated %}
+            <a href="{% url 'logout' %}">Logout ({{ user.username }})</a>
+        {% else %}
+            <a href="{% url 'login' %}">Login</a>
+        {% endif %}
+    </nav>
+</header>
+
+<main>
+    <div class="form-container">
+        <h2>{{ product_variant.display_name }}</h2>
+
+        {% if messages %}
+            <ul class="messages">
+                {% for message in messages %}
+                    <li class="{{ message.tags }}">{{ message }}</li>
+                {% endfor %}
+            </ul>
+        {% endif %}
+
+        <div class="variant-list">
+            <div class="variant-row">
+                <span class="variant-name">Belongs to:</span>
+                {{ product_variant.product.name }}
+            </div>
+            <div class="variant-row">
+                <span class="variant-name">Combination:</span>
+                {% for value in product_variant.variant_values.all %}
+                    <span class="variant-value-chip">{{ value.variant.name }}: {{ value.value }}</span>
+                {% endfor %}
+            </div>
+        </div>
+
+        <form method="POST" action="{% url 'product-variant-detail-page' product_variant.pk %}" enctype="multipart/form-data">
+            {% csrf_token %}
+
+            <h3>Details</h3>
+            <div class="form-group">
+                <label for="sku">SKU</label>
+                <input type="text" id="sku" name="sku" value="{{ product_variant.sku|default:'' }}" placeholder="Optional - leave blank to skip">
+            </div>
+            <div class="form-group">
+                <label for="price">Price (₹)</label>
+                <input type="number" id="price" name="price" step="0.01" min="0" value="{{ product_variant.price|default:'' }}" placeholder="Leave blank to use base product's price (₹{{ product_variant.product.price }})">
+            </div>
+            <div class="form-group">
+                <label for="stock_quantity">Stock Quantity</label>
+                <input type="number" id="stock_quantity" name="stock_quantity" min="0" value="{{ product_variant.stock_quantity }}">
+            </div>
+            <div class="form-group">
+                <label for="image">Variant Image</label>
+                {% if product_variant.image %}
+                    <img src="{{ product_variant.image.url }}" alt="{{ product_variant.display_name }}" class="current-image">
+                {% endif %}
+                <input type="file" id="image" name="image" accept="image/*">
+            </div>
+
+            <div class="checkbox-group">
+                <input type="checkbox" id="is_active" name="is_active" {% if product_variant.is_active %}checked{% endif %}>
+                <label for="is_active">Active</label>
+            </div>
+
+            <div class="form-actions">
+                <button type="submit" class="save-btn">Save</button>
+                <a href="{% url 'products-detail-page' product_variant.product.pk %}" class="cancel-btn">Back</a>
+            </div>
+        </form>
+    </div>
+</main>
+</body>
+</html>
